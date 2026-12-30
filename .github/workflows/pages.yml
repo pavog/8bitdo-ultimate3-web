@@ -1,6 +1,6 @@
 name: Pages
 
-# Every push to main is published on https://www.paulvogel.me/8bitdo-ultimate3-web/
+# Every push to main is published on https://pavog.github.io/8bitdo-ultimate3-web/
 on:
   push:
     branches: [main]

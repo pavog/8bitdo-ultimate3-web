@@ -4,7 +4,7 @@ A web page that shows, backs up and changes the profiles of the **8BitDo Ultimat
 It runs in the browser and needs no installation.
 It speaks English and German.
 
-**[Open the page](https://www.paulvogel.me/8bitdo-ultimate3-web/)**
+**[Open the page](https://pavog.github.io/8bitdo-ultimate3-web/)**
 
 ![A profile with one unsaved change](docs/screenshot.png)
 
