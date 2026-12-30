@@ -9,11 +9,10 @@
   interface Props {
     session: Session;
     look: (button: Button) => string;
-    behind?: Snippet;
     inFront?: Snippet;
   }
 
-  const { session, look, behind, inFront }: Props = $props();
+  const { session, look, inFront }: Props = $props();
 
   const FULL_WAY = 40;               // pixels from the middle of a stick to its edge
   const STILL = 4;                   // pixels that a finger moves without wanting to
@@ -59,12 +58,12 @@
 
 {#if session.demo}
   <Drawing
-    light={session.activeProfile} {look} sticks={session.sticks} {behind} {inFront} onhold={hold}
+    light={session.activeProfile} {look} sticks={session.sticks} {inFront} onhold={hold}
     onrelease={releaseKey}
     label={(button) => t("drawing.press", { button: term("key", button) })}
     onswitch={() => session.switchDemoProfile()} />
 {:else}
   <Drawing
-    light={session.activeProfile} {look} sticks={session.sticks} {behind} {inFront}
+    light={session.activeProfile} {look} sticks={session.sticks} {inFront}
     isFaded={session.link !== "open"} />
 {/if}
