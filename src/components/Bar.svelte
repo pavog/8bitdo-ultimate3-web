@@ -38,7 +38,7 @@
     if (session.link === "connecting" && session.record) {
       return { look: "busy", first: t("bar.connecting"), second: t("bar.keep_cable") };
     }
-    return session.page === "keys" && session.changeCount ? changed() : null;
+    return session.page === "profiles" && session.changeCount ? changed() : null;
   });
 
   function working(): Message {
@@ -47,7 +47,7 @@
       restoring: t("bar.restoring"),
       undoing: t("bar.undoing"),
     };
-    const second = session.isDemo ? t("bar.only_demo") : t("bar.keep_cable");
+    const second = session.isExample ? t("bar.only_example") : t("bar.keep_cable");
     return { look: "busy", first: session.work ? texts[session.work] : "", second };
   }
 
@@ -60,7 +60,7 @@
   function finished({ work, profiles: numbers }: NonNullable<Session["finished"]>): Message {
     const isActive = !numbers.length || numbers.includes(session.activeProfile ?? 0);
     const actions: Action[] = [];
-    if (session.page === "keys" && isActive) actions.push({ text: t("bar.test"), run: () => session.open("test") });
+    if (session.page === "profiles" && isActive) actions.push({ text: t("bar.test"), run: () => session.open("home") });
     if (work !== "undoing") actions.push({ text: t("bar.undo"), run: () => void session.undo() });
     if (work === "saving" && isActive && isPhone.current) {
       return { look: "done", first: t("bar.saved_short"), second: where(numbers), actions };
@@ -71,7 +71,7 @@
       restoring: t("bar.restored"),
       undoing: t("bar.undone"),
     };
-    const usual = session.isDemo ? t("bar.only_demo") : t("bar.backup_there");
+    const usual = session.isExample ? t("bar.only_example") : t("bar.backup_there");
     const second = isActive ? usual : t("bar.not_active", { number: numbers[0] ?? 1 });
     return { look: "done", first: texts[work], second, actions };
   }

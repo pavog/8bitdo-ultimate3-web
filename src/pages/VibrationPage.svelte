@@ -19,17 +19,17 @@
   const FOLLOWING_NAMES = ["drive", "shoot", "follow"] as const satisfies readonly (keyof typeof FOLLOWING)[];
 
   const namesOf = <Name extends Vibration>(patterns: Record<Name, unknown>) => Object.keys(patterns) as Name[];
-  const strengths = $derived(STRENGTHS.map((value) => ({ value, text: t("test.percent", { percent: value }) })));
+  const strengths = $derived(STRENGTHS.map((value) => ({ value, text: t("percent", { percent: value }) })));
   const canPlay = $derived(session.link === "open");
-  const about = $derived(session.isDemo ? t("vibration.meaning_demo") : t("vibration.meaning"));
+  const about = $derived(session.isExample ? t("vibration.meaning_example") : t("vibration.meaning"));
   const grips = $derived([
     { name: "left", x: 48, strength: vibration.strengths.leftGrip },
     { name: "right", x: 392, strength: vibration.strengths.rightGrip },
   ]);
   const explanation = $derived.by(() => {
     const { playing } = vibration;
-    // a phone has no title that would say what the demo can do
-    if (!playing) return isPhone.current && session.isDemo ? about : t("vibration.choose");
+    // a phone has no title that would say what the example can do
+    if (!playing) return isPhone.current && session.isExample ? about : t("vibration.choose");
     if (isSingle(playing)) return t("vibration.one_motor");
     return t(`vibration.${playing}_hint`);
   });

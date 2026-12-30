@@ -71,12 +71,12 @@
       <button class="button primary" disabled={isConnecting} onclick={() => session.connect()}>
         {#if isConnecting}{t("start.connecting")}{:else}{problem ? t("start.connect_again") : t("start.connect")}{/if}
       </button>
-      <button class="quiet" disabled={isConnecting} onclick={() => session.startDemo()}>{t("start.demo")}</button>
+      <button class="quiet" disabled={isConnecting} onclick={() => session.startExample()}>{t("start.example")}</button>
     </div>
   {:else}
-    <p>{t("start.only_demo")}</p>
+    <p>{t("start.only_example")}</p>
     <div class="actions">
-      <button class="button primary" onclick={() => session.startDemo()}>{t("start.demo")}</button>
+      <button class="button primary" onclick={() => session.startExample()}>{t("start.example")}</button>
       <button class="button" onclick={copyLink}>{copyLabel}</button>
     </div>
     <p class="muted little">{t("start.private")}</p>

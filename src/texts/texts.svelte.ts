@@ -54,7 +54,7 @@ export function explain({ code, values }: Problem): Explanation {
 }
 
 /** "1, 2 and 3" */
-export function listing(words: readonly (string | number)[], joined: "list" | "test.or" = "list"): string {
+export function listing(words: readonly (string | number)[], joined: "list" | "or" = "list"): string {
   const last = words.at(-1) ?? "";
   if (words.length < 2) return String(last);
   return t(joined, { first: words.slice(0, -1).join(", "), last });

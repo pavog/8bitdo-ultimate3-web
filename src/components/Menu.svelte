@@ -11,8 +11,9 @@
   /** The state of the connection, and one or two words for it where there is less room. */
   const controller = $derived.by(() => {
     const [name, none] = [t("link.controller"), t("link.short.none")];
-    if (session.isDemo) {
-      return { light: "demo", name: t("link.demo"), state: t("link.demo_meaning"), short: t("link.short.demo") };
+    if (session.isExample) {
+      const [example, meaning] = [t("link.example"), t("link.example_meaning")];
+      return { light: "example", name: example, state: meaning, short: t("link.short.example") };
     }
     if (session.link === "open") return { light: "open", name, state: t("link.open"), short: t("link.short.open") };
     if (session.link === "lost") return { light: "lost", name, state: t("link.lost"), short: none };
@@ -41,9 +42,9 @@
       <p>{controller.state}</p>
       <span class="short">{controller.short}</span>
     </div>
-    {#if session.isDemo}
-      <button class="quiet" aria-label={t("link.end_demo")} onclick={() => session.endDemo()}>
-        <span class="long">{t("link.end_demo")}</span><span class="short">{t("link.end_demo_short")}</span>
+    {#if session.isExample}
+      <button class="quiet" aria-label={t("link.end_example")} onclick={() => session.endExample()}>
+        <span class="long">{t("link.end_example")}</span><span class="short">{t("link.end_example_short")}</span>
       </button>
     {:else if isConnectOffered}
       <button class="quiet" onclick={() => session.connect()}>{t("link.connect")}</button>
@@ -54,7 +55,7 @@
       <button aria-current={session.page === page ? "page" : undefined} onclick={() => session.open(page)}>
         <Icon name={page} />
         <span>{t(`page.${page}`)}</span>
-        {#if page === "keys" && session.changeCount}
+        {#if page === "profiles" && session.changeCount}
           <span class="count" title={unsaved}>{session.changeCount}</span>
         {/if}
       </button>
@@ -87,7 +88,7 @@
   .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
   .dot.open { background: var(--live); border-color: var(--live); }
   .dot.lost { background: var(--error); border-color: var(--error); }
-  .dot.demo { background: var(--ink); border-color: var(--ink); }
+  .dot.example { background: var(--ink); border-color: var(--ink); }
 
   nav { display: grid; gap: 4px; }
   nav button {

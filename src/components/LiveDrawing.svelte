@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Button } from "../core/config";
-  import type { Stick } from "../demo/controller";
+  import type { Stick } from "../example/controller";
   import type { Session } from "../state/session.svelte";
   import { t, term } from "../texts/texts.svelte";
   import Drawing from "./Drawing.svelte";
@@ -22,7 +22,7 @@
   let grabbed: { stick: Stick; x: number; y: number } | null = null;
 
   function hold(button: Button, event?: PointerEvent): void {
-    session.demo?.hold(button);
+    session.example?.hold(button);
     if (!event) {
       keyIsOn = button;
       return;
@@ -37,31 +37,31 @@
     const distance = Math.hypot(right, down);
     if (distance < STILL) return;
     const scale = Math.max(distance, FULL_WAY);
-    session.demo?.move(grabbed.stick, [right / scale, -down / scale]);
+    session.example?.move(grabbed.stick, [right / scale, -down / scale]);
   }
 
   function letGo(): void {
     if (!isPointerDown) return;
     isPointerDown = false;
     grabbed = null;
-    session.demo?.letGo();
+    session.example?.letGo();
   }
 
   function releaseKey(button: Button): void {
     if (keyIsOn !== button) return;
     keyIsOn = null;
-    session.demo?.letGo();
+    session.example?.letGo();
   }
 </script>
 
 <svelte:window onpointermove={drag} onpointerup={letGo} onpointercancel={letGo} />
 
-{#if session.demo}
+{#if session.example}
   <Drawing
     light={session.activeProfile} {look} sticks={session.sticks} {inFront} onhold={hold}
     onrelease={releaseKey}
     label={(button) => t("drawing.press", { button: term("key", button) })}
-    onswitch={() => session.switchDemoProfile()} />
+    onswitch={() => session.switchExampleProfile()} />
 {:else}
   <Drawing
     light={session.activeProfile} {look} sticks={session.sticks} {inFront}

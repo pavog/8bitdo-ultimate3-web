@@ -35,7 +35,7 @@ export async function connect(page: Page): Promise<void> {
   await goToProfiles(page);
 }
 
-export async function startDemo(page: Page): Promise<void> {
+export async function startExample(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByRole("button", { name: "Beispiel ansehen" }).click();
   await goToProfiles(page);

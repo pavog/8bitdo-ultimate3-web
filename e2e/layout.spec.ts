@@ -1,7 +1,7 @@
 /** Whether everything has room and can be read, in every size, in both languages, light and dark. */
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { goTo, pressInDrawing, startDemo, test } from "./controller";
+import { goTo, pressInDrawing, startExample, test } from "./controller";
 
 const SIZES = [
   { name: "wide", width: 1900, height: 1000 },
@@ -87,7 +87,7 @@ for (const { name, width, height } of SIZES) {
       }
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await startDemo(page);
+      await startExample(page);
       await changeAndLook(page, language, appearance, look);
       expect(problems).toEqual([]);
     });
@@ -151,7 +151,7 @@ for (const { name, width, height } of SIZES.filter((size) => size.width >= 720))
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const place = await placeOfDrawing(page);
-    await startDemo(page);
+    await startExample(page);
     expect(await placeOfDrawing(page), "Profile").toEqual(place);
     await page.locator('[data-key="Y"]').click();
     await expect(page.locator("footer")).toBeVisible();
@@ -170,7 +170,7 @@ for (const { name, width, height } of [
 ]) {
   test(`shows drawing, keys and saving at once: ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await startDemo(page);
+    await startExample(page);
     await page.locator('[data-key="Y"]').click();
     const bar = await page.locator("footer").boundingBox();
     const lastKey = await page.locator('[data-key="nothing"]').boundingBox();
