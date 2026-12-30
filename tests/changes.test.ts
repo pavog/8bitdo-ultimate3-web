@@ -1,8 +1,6 @@
 /** What was changed, and what came of saving it. */
 import { expect, test } from "vitest";
-import {
-  differentButtons, differentProfiles, hasSameProfiles, isSameProfile, missingKeys, withChanges,
-} from "../src/core/changes";
+import { differentButtons, differentProfiles, hasSameProfiles, missingKeys, withChanges } from "../src/core/changes";
 import { changeProfile, decode, withChecksum } from "../src/core/config";
 import { MODEL, PROFILE, RECORD } from "../src/core/format";
 import { checkSaved, codeForFailure } from "../src/core/saving";
@@ -32,7 +30,6 @@ test("applies the changes of several profiles, and leaves the record itself alon
 test("finds the profiles that are different", () => {
   const changed = withChanges(paddles, { 1: { buttons: { P1: "Y" } }, 3: { buttons: {}, name: "New" } });
   expect(differentProfiles(paddles, changed)).toEqual([1, 3]);
-  expect(isSameProfile(profileOf(paddles, 2), profileOf(changed, 2))).toBe(true);
   expect(hasSameProfiles(paddles, changed)).toBe(false);
 });
 

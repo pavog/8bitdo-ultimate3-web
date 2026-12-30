@@ -17,7 +17,7 @@ export function withChanges(record: Uint8Array, changes: Changes): Uint8Array {
 }
 
 /** Compares what the profiles mean. Some bytes in them are changed by the controller itself, some time after saving. */
-export function isSameProfile(one: Profile, other: Profile): boolean {
+function isSameProfile(one: Profile, other: Profile): boolean {
   return JSON.stringify(one) === JSON.stringify(other);
 }
 
