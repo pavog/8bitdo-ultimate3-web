@@ -1,23 +1,21 @@
 /** The controller, what is on it, and what the user changed. Everything that the pages show comes from here. */
 import { areEqual } from "../core/bytes";
 import type { Changes } from "../core/changes";
-import { differentButtons, differentProfiles, hasSameProfiles, missingKeys, withChanges } from "../core/changes";
-import type { Button, Change, Configuration } from "../core/config";
-import { decode, decodeHeader, encodeName, sentBy, sourcesOf, withHeaderOf } from "../core/config";
+import { differentProfiles, hasSameProfiles, withChanges } from "../core/changes";
+import type { Button } from "../core/config";
+import { decodeHeader, sourcesOf, withHeaderOf } from "../core/config";
 import type { Controller, ControllerEvents } from "../core/controller";
-import type { InputState } from "../core/gip";
 import { note } from "../core/journal";
-import type { Sticks } from "../core/live";
-import { fraction, pressed } from "../core/live";
 import { asProblem, Problem } from "../core/problem";
 import { checkSaved, codeForFailure } from "../core/saving";
 import { browserStorage, PassingStorage } from "../core/storage";
 import { earlierExampleRecords, ExampleController, exampleRecord } from "../example/controller";
-import { MODEL } from "../core/format";
 import { t } from "../texts/texts.svelte";
 import { chooseDevice, findKnownDevice, isController, isSupported, openController } from "../transport/usb";
 import type { Backup, Reason } from "./backups.svelte";
 import { Backups } from "./backups.svelte";
+import { Editor } from "./editor.svelte";
+import { LiveInput } from "./live.svelte";
 
 /** In the order of the menu, and named like there. Only `vibration` is called "Demo" in it. */
 export const PAGES = ["home", "profiles", "backups", "vibration"] as const;
@@ -57,14 +55,6 @@ export class Session {
   /** What the controller has, or had when it was last connected. */
   record = $state.raw<Uint8Array | null>(null);
   activeProfile = $state<number | null>(null);
-  changes = $state.raw<Changes>({});
-  /** The number of the profile that is shown. */
-  shown = $state(1);
-  button = $state<Button>("P1");
-
-  input = $state.raw<InputState | null>(null);
-  /** The buttons that arrived since the user started to count. */
-  tested = $state.raw<ReadonlySet<string>>(new Set());
 
   work = $state<Work | null>(null);
   finished = $state.raw<Finished | null>(null);
@@ -73,20 +63,12 @@ export class Session {
   #exampleBackups = $state.raw<Backups | null>(null);
   readonly backups = $derived(this.#exampleBackups ?? this.#ownBackups);
 
-  readonly original = $derived<Configuration | null>(this.record && decode(this.record));
-  readonly #draft = $derived(this.record && withChanges(this.record, this.changes));
-  readonly current = $derived<Configuration | null>(this.#draft && decode(this.#draft));
-  readonly profile = $derived(this.current?.profiles[this.shown - 1] ?? null);
-  readonly changedProfiles = $derived(this.#numbers().filter((number) => this.countChanges(number) > 0));
-  readonly changeCount = $derived(this.#numbers().reduce((sum, number) => sum + this.countChanges(number), 0));
-  /** The names of everything that arrives from the controller now. */
-  readonly arriving = $derived<ReadonlySet<string>>(this.input ? pressed(this.input) : new Set());
-  readonly sticks = $derived<Sticks>({
-    L3: fraction(this.input?.leftStick ?? [0, 0]),
-    R3: fraction(this.input?.rightStick ?? [0, 0]),
-  });
-  /** The first changed profile that has no button for an important key any more. */
-  readonly missing = $derived(this.#findMissing());
+  /** What the user changes in the profiles. */
+  readonly editor = new Editor(() => this.record);
+  /** What arrives from the controller. */
+  readonly live = new LiveInput();
+  /** The profile that the controller uses now. */
+  readonly active = $derived(this.editor.original?.profiles.find(({ number }) => number === this.activeProfile));
 
   #controller: Controller | null = null;
   #example = $state.raw<ExampleController | null>(null);
@@ -97,10 +79,6 @@ export class Session {
   /** The example controller, for whoever plays its user. */
   get example(): ExampleController | null {
     return this.#example;
-  }
-
-  #numbers(): number[] {
-    return Array.from({ length: MODEL.slotCount }, (_, index) => index + 1);
   }
 
   // ---------------------------------------------------------------- connecting
@@ -150,7 +128,7 @@ export class Session {
     let controller: Controller | null = null;
     try {
       controller = await connect({
-        onInput: (state) => this.#take(state),
+        onInput: (state) => this.live.take(state, this.page === "home"),
         onLost: (problem) => this.#lose(problem),
       });
       const record = await controller.read();
@@ -178,11 +156,10 @@ export class Session {
     this.record = record;
     this.activeProfile = decodeHeader(record).activeProfile;
     if (isFirst) {
-      this.shown = this.activeProfile ?? 1;
+      this.editor.shown = this.activeProfile ?? 1;
       this.isJustConnected = true;
     }
-    // a change that the controller has already is none any more
-    for (const number of this.#numbers()) if (this.countChanges(number) === 0) this.#forget(number);
+    this.editor.forgetSaved();
   }
 
   #lose(problem: Problem): void {
@@ -197,7 +174,7 @@ export class Session {
   #stop(): void {
     clearInterval(this.#timer);
     this.#controller = null;
-    this.input = null;
+    this.live.clear();
   }
 
   async #lookAtHeader(): Promise<void> {
@@ -206,7 +183,7 @@ export class Session {
       const { activeProfile } = decodeHeader(await this.#controller.readHeader());
       if (activeProfile === this.activeProfile || this.link !== "open") return;
       this.activeProfile = activeProfile;
-      if (activeProfile && !this.changeCount) this.shown = activeProfile;
+      if (activeProfile && !this.editor.changeCount) this.editor.shown = activeProfile;
     } catch (error) {
       note(`the active profile could not be read: ${asProblem(error).message}`);
     }
@@ -250,100 +227,46 @@ export class Session {
     this.isJustConnected = false;
     this.record = null;
     this.activeProfile = null;
-    this.changes = {};
-    this.shown = 1;
-    this.button = "P1";
-    this.tested = new Set();
+    this.editor.reset();
+    this.live.countAgain();
     this.finished = null;
     this.#unclear = null;
     this.problem = null;
     this.wasCancelled = false;
   }
 
-  // ---------------------------------------------------------------- what is pressed
-  #take(state: InputState): void {
-    this.input = state;
-    const news = [...pressed(state)].filter((name) => !this.tested.has(name));
-    if (this.page === "home" && news.length) this.tested = new Set([...this.tested, ...news]);
-  }
-
-  /** How `BUTTONS` have to be pressed for this key, in the profile that is active. */
+  /** The buttons that send this key in the profile that is active. */
   sourcesOf(key: string): Button[] {
-    const active = this.original?.profiles.find(({ number }) => number === this.activeProfile);
-    return active ? sourcesOf(key, active) : [];
+    return this.active ? sourcesOf(key, this.active) : [];
   }
 
   // ---------------------------------------------------------------- changing
-  isChanged(button: Button, number = this.shown): boolean {
-    const [now, before] = [this.current?.profiles[number - 1], this.original?.profiles[number - 1]];
-    return Boolean(now && before && sentBy(button, now) !== sentBy(button, before));
-  }
-
-  countChanges(number: number): number {
-    const [now, before] = [this.current?.profiles[number - 1], this.original?.profiles[number - 1]];
-    if (!now || !before) return 0;
-    return differentButtons(now, before).length + Number(now.name !== before.name);
-  }
-
   setKey(key: string): void {
-    const before = this.original?.profiles[this.shown - 1];
-    if (!before || this.work) return;
-    const { [this.button]: _, ...others } = this.changes[this.shown]?.buttons ?? {};
-    const buttons = key === sentBy(this.button, before) ? others : { ...others, [this.button]: key };
-    this.#change({ ...this.changes[this.shown], buttons });
+    if (this.work) return;
+    this.editor.setKey(key);
+    this.finished = null;
   }
 
   /** An empty name stands for the usual one. Shows a problem if the name is not possible. */
   setName(name: string): void {
-    const before = this.original?.profiles[this.shown - 1];
-    if (!before || this.work) return;
-    const wanted = name.trim() || (before.name && t("profile.number", { number: this.shown }));
+    if (this.work) return;
     try {
-      encodeName(wanted);
+      this.editor.setName(name);
       this.problem = null;
+      this.finished = null;
     } catch (error) {
       this.#show(error);
-      return;
     }
-    const buttons = this.changes[this.shown]?.buttons ?? {};
-    this.#change(wanted && wanted !== before.name ? { buttons, name: wanted } : { buttons });
-  }
-
-  #change(change: Change): void {
-    const before = this.original?.profiles[this.shown - 1];
-    this.finished = null;
-    if (!Object.keys(change.buttons).length && !change.name) {
-      this.#forget(this.shown);
-      return;
-    }
-    const needsName = before && !before.isUsed && !change.name;
-    const named = needsName ? { ...change, name: t("profile.number", { number: this.shown }) } : change;
-    this.changes = { ...this.changes, [this.shown]: named };
-  }
-
-  #forget(number: number): void {
-    if (!(number in this.changes)) return;
-    const { [number]: _, ...others } = this.changes;
-    this.changes = others;
   }
 
   discard(): void {
-    this.changes = {};
+    this.editor.discard();
     this.problem = null;
-  }
-
-  #findMissing(): { number: number; keys: string[] } | null {
-    for (const number of this.changedProfiles) {
-      const profile = this.current?.profiles[number - 1];
-      const keys = profile ? missingKeys(profile) : [];
-      if (keys.length) return { number, keys };
-    }
-    return null;
   }
 
   // ---------------------------------------------------------------- saving
   async save(): Promise<void> {
-    await this.#replaceProfiles("saving", (now) => withChanges(now, this.changes));
+    await this.#replaceProfiles("saving", (now) => withChanges(now, this.editor.changes));
   }
 
   async restore({ record }: Backup): Promise<void> {
@@ -371,7 +294,7 @@ export class Session {
       const before = await controller.read();
       const wanted = withHeaderOf(change(before), before);
       this.backups.add(before, work);
-      await this.#write(controller, { work, before, wanted, changes: this.changes });
+      await this.#write(controller, { work, before, wanted, changes: this.editor.changes });
     } catch (error) {
       this.#show(error);
     } finally {
@@ -415,7 +338,7 @@ export class Session {
       this.#finish(attempt, record);
       return;
     }
-    if (hasSameProfiles(record, attempt.before) && !this.changeCount) this.changes = attempt.changes;
+    if (hasSameProfiles(record, attempt.before) && !this.editor.changeCount) this.editor.changes = attempt.changes;
     this.#explainFailure(attempt, attempt.reason, record);
   }
 

@@ -12,7 +12,7 @@
 
   const session = new Session();
   const vibration = new VibrationTest(session);
-  const wouldLoseSomething = $derived(!session.isExample && (session.changeCount > 0 || session.work !== null));
+  const wouldLoseSomething = $derived(!session.isExample && (session.editor.changeCount > 0 || session.work !== null));
 
   $effect(() => session.watch());
   // the motors must not go on while nobody looks at the page that can stop them

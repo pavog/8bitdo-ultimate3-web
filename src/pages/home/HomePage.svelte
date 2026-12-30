@@ -3,7 +3,7 @@
   import Title from "../../components/Title.svelte";
   import Workspace from "../../components/Workspace.svelte";
   import type { Direction } from "../../core/live";
-  import { percent, REPORTED_BUTTONS } from "../../core/live";
+  import { REPORTED_BUTTONS } from "../../core/live";
   import LiveDrawing from "../../drawing/LiveDrawing.svelte";
   import type { Session } from "../../state/session.svelte";
   import { isPhone } from "../../state/window.svelte";
@@ -17,42 +17,43 @@
     "LT", "LB", "RB", "RT", "L3", "R3", "View", "Menu", "Up", "Down", "Left", "Right", "A", "B", "X", "Y",
   ] as const satisfies typeof REPORTED_BUTTONS;
 
-  const arriving = $derived([...session.arriving]);
+  const live = $derived(session.live);
+  const arriving = $derived([...live.arriving]);
   const sources = $derived(arriving.length === 1 ? session.sourcesOf(arriving[0] ?? "") : []);
-  const active = $derived(session.original?.profiles.find(({ number }) => number === session.activeProfile));
-  const isComplete = $derived(session.tested.size === REPORTED_BUTTONS.length);
+  const active = $derived(session.active);
+  const isComplete = $derived(live.tested.size === REPORTED_BUTTONS.length);
   const axes = $derived([
-    { name: t("home.left_stick"), at: session.sticks.L3 },
-    { name: t("home.right_stick"), at: session.sticks.R3 },
+    { name: t("home.left_stick"), at: live.sticks.L3 },
+    { name: t("home.right_stick"), at: live.sticks.R3 },
   ]);
   const triggers = $derived([
-    { name: "LT", depth: percent(session.input?.leftTrigger ?? 0) },
-    { name: "RT", depth: percent(session.input?.rightTrigger ?? 0) },
+    { name: "LT", depth: live.triggers[0] },
+    { name: "RT", depth: live.triggers[1] },
   ]);
   const about = $derived.by(() => {
-    if (session.changeCount) return t("home.unsaved");
+    if (session.editor.changeCount) return t("home.unsaved");
     if (!active) return t("home.meaning_unknown");
     return t("home.meaning", { number: active.number, name: titleOf(active) });
   });
 
   function look(button: string): string {
-    if (session.arriving.has(button)) return "down";
-    return session.tested.has(button) ? "tested" : "";
+    if (live.arriving.has(button)) return "down";
+    return live.tested.has(button) ? "tested" : "";
   }
 
   const hundredths = ([x, y]: Direction) => `${Math.round(x * 100)} / ${Math.round(y * 100)}`;
 </script>
 
 {#snippet head()}
-  <Title title={t("home.title")} {about} isWarning={session.changeCount > 0} />
+  <Title title={t("home.title")} {about} isWarning={session.editor.changeCount > 0} />
 {/snippet}
 
 {#snippet drawing()}
   <LiveDrawing {session} {look} />
 {/snippet}
 
-{#snippet live()}
-  {#if isPhone.current && session.changeCount}<p class="unsaved-text little">{about}</p>{/if}
+{#snippet arrivals()}
+  {#if isPhone.current && session.editor.changeCount}<p class="unsaved-text little">{about}</p>{/if}
   <div class="status">
     <div class={["arrives", !arriving.length && "nothing"]} role="status">
       {#if arriving.length}
@@ -99,9 +100,9 @@
   <div class="group">
     <div class="counted">
       <p class={{ complete: isComplete }}>
-        {t("home.count", { count: session.tested.size, total: REPORTED_BUTTONS.length })}
+        {t("home.count", { count: live.tested.size, total: REPORTED_BUTTONS.length })}
       </p>
-      <button class="quiet" disabled={!session.tested.size} onclick={() => (session.tested = new Set())}>
+      <button class="quiet" disabled={!live.tested.size} onclick={() => live.countAgain()}>
         {t("home.count_again")}
       </button>
     </div>
@@ -109,7 +110,7 @@
       {#each FIELDS as name (name)}
         <li class={look(name)} data-field={name} title={term("key", name)}>
           <KeySign {name} />
-          {#if session.tested.has(name)}<span class="unseen">{t("home.tested")}</span>{/if}
+          {#if live.tested.has(name)}<span class="unseen">{t("home.tested")}</span>{/if}
         </li>
       {/each}
     </ul>
@@ -117,7 +118,7 @@
   <p class="muted little">{t("home.not_reported")}</p>
 {/snippet}
 
-<Workspace {session} {head} {drawing} first={live} second={tested} />
+<Workspace {session} {head} {drawing} first={arrivals} second={tested} />
 
 <style>
   .status { display: flex; justify-content: space-between; align-items: center; gap: 16px; }

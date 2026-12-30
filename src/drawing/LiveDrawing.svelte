@@ -58,12 +58,12 @@
 
 {#if session.example}
   <Drawing
-    light={session.activeProfile} {look} sticks={session.sticks} {inFront} onhold={hold}
+    light={session.activeProfile} {look} sticks={session.live.sticks} {inFront} onhold={hold}
     onrelease={releaseKey}
     label={(button) => t("drawing.press", { button: term("key", button) })}
     onswitch={() => session.switchExampleProfile()} />
 {:else}
   <Drawing
-    light={session.activeProfile} {look} sticks={session.sticks} {inFront}
+    light={session.activeProfile} {look} sticks={session.live.sticks} {inFront}
     isFaded={session.link !== "open"} />
 {/if}
