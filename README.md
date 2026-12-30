@@ -4,6 +4,8 @@ A web page that shows, backs up and changes the profiles of the **8BitDo Ultimat
 It runs in the browser and needs no installation.
 It speaks English and German.
 
+**[Open the page](https://www.paulvogel.me/8bitdo-ultimate3-web/)**
+
 ![A profile with one unsaved change](docs/screenshot.png)
 
 This is an unofficial project and has nothing to do with 8BitDo.
@@ -39,7 +41,7 @@ Phones and tablets show only the example.
   The page sends nothing anywhere: its security policy forbids the browser every connection.
 - The page does not update the firmware.
 
-## Run it
+## Run it yourself
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 
@@ -67,6 +69,7 @@ Then open the address that it shows in Chrome.
 | `npm run test:browser` | builds the page and tests it in Chrome, which has to be installed |
 
 The page is made with [Svelte](https://svelte.dev) and TypeScript.
+Every push to `main` is checked and published on GitHub Pages.
 The protocol and what is known about it are described in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Thanks and license
