@@ -1,9 +1,7 @@
 /** The controller, what is on it, and what the user changed. Everything that the pages show comes from here. */
 import { areEqual } from "../core/bytes";
 import type { Button, Change, Configuration, Profile } from "../core/config";
-import {
-  changeProfile, decode, decodeHeader, encodeName, isEmpty, withChecksum, withHeaderOf,
-} from "../core/config";
+import { changeProfile, decode, decodeHeader, encodeName, withChecksum, withHeaderOf } from "../core/config";
 import type { Controller, ControllerEvents } from "../core/controller";
 import type { InputState } from "../core/gip";
 import { note } from "../core/journal";
@@ -501,11 +499,4 @@ function codeForFailure({ before, wanted }: Attempt, now: Uint8Array | null) {
   if (!now) return "not_written_unknown";
   if (hasSameProfiles(now, before)) return "not_written_unchanged";
   return hasSameProfiles(now, wanted) ? "not_written_arrived" : "not_written_partly";
-}
-
-/** What a profile is called. */
-export function titleOf(profile: Profile): string {
-  if (isEmpty(profile)) return t("profile.empty");
-  if (!profile.isUsed) return t("profile.unreadable");
-  return profile.name || t("profile.no_name");
 }

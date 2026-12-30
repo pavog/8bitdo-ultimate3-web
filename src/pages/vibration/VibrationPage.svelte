@@ -1,17 +1,17 @@
 <script lang="ts">
-  import Choice from "../components/Choice.svelte";
-  import LiveDrawing from "../components/LiveDrawing.svelte";
-  import Title from "../components/Title.svelte";
-  import Workspace from "../components/Workspace.svelte";
-  import type { Button } from "../core/config";
-  import type { Vibration } from "../core/vibration";
-  import type { FOLLOWING } from "../core/vibration";
-  import { isSingle, PATTERNS, SINGLE } from "../core/vibration";
-  import type { Session } from "../state/session.svelte";
-  import type { VibrationTest } from "../state/vibration.svelte";
-  import { STRENGTHS } from "../state/vibration.svelte";
-  import { isPhone } from "../state/window.svelte";
-  import { sentence, t, term } from "../texts/texts.svelte";
+  import Choice from "../../components/Choice.svelte";
+  import Title from "../../components/Title.svelte";
+  import Workspace from "../../components/Workspace.svelte";
+  import type { Button } from "../../core/config";
+  import type { Vibration } from "../../core/vibration";
+  import type { FOLLOWING } from "../../core/vibration";
+  import { isSingle, PATTERNS, SINGLE } from "../../core/vibration";
+  import LiveDrawing from "../../drawing/LiveDrawing.svelte";
+  import type { Session } from "../../state/session.svelte";
+  import type { VibrationTest } from "../../state/vibration.svelte";
+  import { STRENGTHS } from "../../state/vibration.svelte";
+  import { isPhone } from "../../state/window.svelte";
+  import { sentence, t, term } from "../../texts/texts.svelte";
 
   const { session, vibration }: { session: Session; vibration: VibrationTest } = $props();
 

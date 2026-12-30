@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { copyText } from "../components/copying";
-  import Drawing from "../components/Drawing.svelte";
-  import Workspace from "../components/Workspace.svelte";
-  import type { Page, Session } from "../state/session.svelte";
-  import { canConnect, isHandheld, isPhone } from "../state/window.svelte";
-  import { explain, t } from "../texts/texts.svelte";
+  import { copyText } from "../../components/copying";
+  import Workspace from "../../components/Workspace.svelte";
+  import Drawing from "../../drawing/Drawing.svelte";
+  import type { Page, Session } from "../../state/session.svelte";
+  import { canConnect, isHandheld, isPhone } from "../../state/window.svelte";
+  import { explain, t } from "../../texts/texts.svelte";
 
   const { session, page }: { session: Session; page: Exclude<Page, "backups"> } = $props();
 

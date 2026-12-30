@@ -1,5 +1,5 @@
 /** Days and times the way the user writes them. */
-import { language, sentence, t } from "../texts/texts.svelte";
+import { language, sentence, t } from "./texts.svelte";
 
 const DAY = 24 * 60 * 60 * 1000;
 

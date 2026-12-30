@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { term } from "../texts/texts.svelte";
-  import { sign } from "./shapes";
+  import { sign } from "../drawing/shapes";
 
   /** What is on a key: its letters, or the sign that the controller has there. */
   const { name }: { name: string } = $props();

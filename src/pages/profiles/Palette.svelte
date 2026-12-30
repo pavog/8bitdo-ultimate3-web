@@ -12,8 +12,8 @@
 </script>
 
 <script lang="ts">
-  import { t, term } from "../texts/texts.svelte";
-  import KeySign from "./KeySign.svelte";
+  import KeySign from "../../components/KeySign.svelte";
+  import { t, term } from "../../texts/texts.svelte";
 
   interface Props {
     name: string;

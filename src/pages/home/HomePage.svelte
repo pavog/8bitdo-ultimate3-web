@@ -1,14 +1,15 @@
 <script lang="ts">
-  import KeySign from "../components/KeySign.svelte";
-  import LiveDrawing from "../components/LiveDrawing.svelte";
-  import Title from "../components/Title.svelte";
-  import Workspace from "../components/Workspace.svelte";
-  import type { Direction } from "../core/live";
-  import { percent } from "../core/live";
-  import type { Session } from "../state/session.svelte";
-  import { REPORTED_BUTTONS, titleOf } from "../state/session.svelte";
-  import { isPhone } from "../state/window.svelte";
-  import { listing, t, term } from "../texts/texts.svelte";
+  import KeySign from "../../components/KeySign.svelte";
+  import Title from "../../components/Title.svelte";
+  import Workspace from "../../components/Workspace.svelte";
+  import type { Direction } from "../../core/live";
+  import { percent } from "../../core/live";
+  import LiveDrawing from "../../drawing/LiveDrawing.svelte";
+  import type { Session } from "../../state/session.svelte";
+  import { REPORTED_BUTTONS } from "../../state/session.svelte";
+  import { isPhone } from "../../state/window.svelte";
+  import { listing, t, term } from "../../texts/texts.svelte";
+  import { titleOf } from "../../texts/titles";
 
   const { session }: { session: Session } = $props();
 

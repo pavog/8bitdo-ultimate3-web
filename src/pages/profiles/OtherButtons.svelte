@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Button } from "../core/config";
-  import { BUTTONS } from "../core/format";
-  import type { Session } from "../state/session.svelte";
-  import { t, term } from "../texts/texts.svelte";
+  import type { Button } from "../../core/config";
+  import { BUTTONS } from "../../core/format";
+  import type { Session } from "../../state/session.svelte";
+  import { t, term } from "../../texts/texts.svelte";
 
   /** For a phone, where the buttons in the drawing are too small for a finger: which button to change. */
   const { session, sends }: { session: Session; sends: (button: Button) => string } = $props();

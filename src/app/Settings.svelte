@@ -1,11 +1,11 @@
 <script lang="ts">
+  import Choice from "../components/Choice.svelte";
+  import { copyText } from "../components/copying";
+  import Icon from "../components/Icon.svelte";
   import { journal } from "../core/journal";
   import type { Session } from "../state/session.svelte";
   import { APPEARANCES, settings } from "../state/settings.svelte";
   import { t } from "../texts/texts.svelte";
-  import Choice from "./Choice.svelte";
-  import { copyText } from "./copying";
-  import Icon from "./Icon.svelte";
 
   const { session }: { session: Session } = $props();
 
