@@ -1,0 +1,106 @@
+/* The look of a technical drawing. Every colour has one meaning: --select what is chosen or the main action, --unsaved
+   what the controller does not have yet, --live what is active or arrives, --error what went wrong.
+   --line only separates, everything that can be pressed or filled in has the darker --control around it. */
+:root {
+  color-scheme: light dark;
+  --desk: light-dark(#f0f1f1, #0f1112);
+  --shell: light-dark(#fff, #191c1d);
+  --sunk: light-dark(#d3e1df, #234c53);
+  --sunk-hover: light-dark(#bfd1ce, #2c5c64);
+  --ink: light-dark(#0c383e, #f0f4f4);
+  --muted: light-dark(#545d5d, #a7afaf);
+  --line: light-dark(#9db1b0, #4a686c);
+  --control: light-dark(#64807e, #74a0a4);
+  --select: light-dark(#0b57b0, #ffd95a);
+  --select-hover: light-dark(#08468f, #ffe588);
+  --on-select: light-dark(#fff, #0b2a30);
+  --unsaved: light-dark(#a34300, #ffa479);
+  --on-unsaved: light-dark(#fff, #0b2a30);
+  --live: light-dark(#0a6b45, #73e8bb);
+  --error: light-dark(#b3202c, #ff8d9a);
+  --head: "DIN Alternate", Bahnschrift, "Helvetica Neue", sans-serif;
+  --text: "Helvetica Neue", "Segoe UI", sans-serif;
+  --round: 2px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* what the message bar needs, so that the drawing stays where it is when the bar comes */
+  --bar-height: 72px;
+  /* the parts of the window that stay in place on a phone */
+  --topbar-height: 52px;
+  --tabs-height: 64px;
+}
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+/* sizes of text: 13, 15, 22, 28 and 36 */
+/* what comes into view, with the tab key for example, must not be behind something that stays in its place */
+html { scroll-padding-bottom: var(--bar-height); }
+@media (width < 720px) {
+  html { scroll-padding: calc(var(--topbar-height) + 8px) 0 calc(var(--tabs-height) + var(--bar-height)); }
+}
+
+body { margin: 0; background: var(--desk); color: var(--ink); font: 15px/1.5 var(--text); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--select); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+h3 { font-size: 15px; }
+ul, ol { list-style: none; }
+hr { border: 0; border-top: 1px solid var(--sunk); width: 100%; margin: 0; }
+
+.muted { color: var(--muted); }
+.little { font-size: 13px; }
+.unsaved-text { color: var(--unsaved); }
+/* only for people who listen to the page */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* everything that can be pressed gives way a little; it is at least 44 pixels high, so that a finger hits it */
+.press { transition: transform 120ms var(--ease-out); }
+.press:active:enabled { transform: scale(0.97); }
+
+.button, .quiet {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--round);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-out), background-color 120ms ease;
+}
+.button { background: var(--sunk); padding: 0 20px; }
+.button.primary { background: var(--select); color: var(--on-select); }
+.button:active:enabled { background: var(--sunk-hover); transform: scale(0.97); }
+.button.primary:active:enabled { background: var(--select-hover); }
+.button:disabled { background: var(--sunk); color: var(--muted); }
+.quiet {
+  background: none;
+  padding: 0 8px;
+  text-decoration: underline;
+  text-decoration-color: var(--control);
+  text-underline-offset: 4px;
+}
+.quiet:active:enabled { background: var(--sunk); transform: scale(0.97); }
+.quiet:disabled { color: var(--muted); text-decoration: none; }
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+.head > .quiet { margin-right: -8px; }
+.group { display: grid; gap: 8px; }
+
+/* a finger does not hover, it would leave the colour behind */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:enabled { background: var(--sunk-hover); }
+  .button.primary:hover:enabled { background: var(--select-hover); }
+  .quiet:hover:enabled { background: var(--sunk); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+  .press:active:enabled, .button:active:enabled, .quiet:active:enabled { transform: none; }
+}

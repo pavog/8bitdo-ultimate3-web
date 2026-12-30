@@ -1,0 +1,68 @@
+<script lang="ts">
+  import Bar from "./components/Bar.svelte";
+  import Menu from "./components/Menu.svelte";
+  import BackupsPage from "./pages/BackupsPage.svelte";
+  import KeysPage from "./pages/KeysPage.svelte";
+  import StartPage from "./pages/StartPage.svelte";
+  import TestPage from "./pages/TestPage.svelte";
+  import VibrationPage from "./pages/VibrationPage.svelte";
+  import { Session } from "./state/session.svelte";
+  import { VibrationTest } from "./state/vibration.svelte";
+  import { t } from "./texts/texts.svelte";
+
+  const session = new Session();
+  const vibration = new VibrationTest(session);
+  const wouldLoseSomething = $derived(!session.isDemo && (session.changeCount > 0 || session.work !== null));
+
+  $effect(() => session.watch());
+  // the motors must not go on while nobody looks at the page that can stop them
+  $effect(() => {
+    if (session.page !== "vibration") vibration.stop();
+  });
+</script>
+
+<svelte:head><title>{t("app.title")}</title></svelte:head>
+<svelte:document onvisibilitychange={() => { if (document.hidden) vibration.stop(); }} />
+<svelte:window
+  onstorage={() => session.backups.load()}
+  onbeforeunload={(event) => { if (wouldLoseSomething) event.preventDefault(); }} />
+
+<div class="app">
+  <Menu {session} />
+  <main>
+    {#if session.page === "backups"}
+      <BackupsPage {session} />
+    {:else if !session.record}
+      <StartPage {session} page={session.page} />
+    {:else if session.page === "keys"}
+      <KeysPage {session} />
+    {:else if session.page === "test"}
+      <TestPage {session} />
+    {:else}
+      <VibrationPage {session} {vibration} />
+    {/if}
+    <Bar {session} />
+  </main>
+</div>
+
+<style>
+  .app { min-height: 100dvh; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
+  main {
+    /* what the message bar covers at the moment */
+    --bar-room: 0px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: clip;                  /* the bar comes from below the page, that is no reason to scroll */
+  }
+  main:has(> :global(footer)) { --bar-room: var(--bar-height); }
+
+  @media (width < 1232px) {
+    .app { grid-template-columns: 96px minmax(0, 1fr); }
+  }
+  @media (width < 720px) {
+    /* not a grid: in there, the bar at the top could not leave its row and would scroll away */
+    .app { display: flex; flex-direction: column; }
+    main { flex: 1; padding-bottom: var(--tabs-height); }
+  }
+</style>
