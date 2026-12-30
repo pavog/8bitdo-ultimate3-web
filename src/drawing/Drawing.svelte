@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte";
   import type { Button } from "../core/config";
   import { BUTTONS } from "../core/format";
-  import type { Direction } from "../core/live";
+  import type { Sticks } from "../core/live";
   import { isPhone } from "../state/window.svelte";
   import { t } from "../texts/texts.svelte";
   import {
@@ -27,7 +27,7 @@
     /** Whether the user should press that button now. */
     hint?: boolean;
     /** How far the sticks are moved. */
-    sticks?: Record<"L3" | "R3", Direction>;
+    sticks?: Sticks;
     isFaded?: boolean;
     /** What comes behind and in front of the buttons. */
     behind?: Snippet;

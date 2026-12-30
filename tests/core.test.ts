@@ -2,10 +2,11 @@
 import { describe, expect, test } from "vitest";
 import { toHex } from "../src/core/bytes";
 import {
-  changedButtons, changeProfile, decode, isDamaged, strengthRange, withChecksum,
+  changedButtons, changeProfile, decode, isDamaged, sentBy, sourcesOf, strengthRange, withChecksum,
 } from "../src/core/config";
+import { BUTTONS } from "../src/core/format";
 import { decodePacket, encodePacket, GipSession, parseInput } from "../src/core/gip";
-import { fraction, percent, pressed } from "../src/core/live";
+import { fraction, percent, pressed, REPORTED_BUTTONS } from "../src/core/live";
 import { buildRead } from "../src/core/protocol";
 import type { Triggers, Vibration } from "../src/core/vibration";
 import { ALL } from "../src/core/vibration";
@@ -43,6 +44,17 @@ test.each(cases.inputs)("understands the input $bytes", (input) => {
   expect([...pressed(state)].sort()).toEqual(input.pressed);
   expect([percent(state.leftTrigger), percent(state.rightTrigger)]).toEqual(input.percent);
   expect([fraction(state.leftStick), fraction(state.rightStick)]).toEqual([input.leftStick, input.rightStick]);
+});
+
+test("knows which buttons the controller keeps for itself", () => {
+  expect(BUTTONS.filter((name) => !REPORTED_BUTTONS.includes(name)).sort()).toEqual(["P1", "P2", "Star", "Xbox"]);
+});
+
+test("finds what a button sends, and what sends a key", () => {
+  const record = fromHex(cases.records.find(({ name }) => name === "paddles")!.bytes);
+  const [paddles, empty] = decode(record).profiles;
+  expect([sentBy("P1", paddles!), sentBy("P1", empty!), sentBy("Star", empty!)]).toEqual(["A", "nothing", "Swap"]);
+  expect([sourcesOf("A", paddles!), sourcesOf("A", empty!)]).toEqual([["A", "P1"], ["A"]]);
 });
 
 test.each(cases.strengths)("reads the strength $value", ({ value, range }) => {

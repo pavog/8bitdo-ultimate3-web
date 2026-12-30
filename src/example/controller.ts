@@ -3,10 +3,8 @@ import type { Button } from "../core/config";
 import { changeProfile, decode, withChecksum, withHeaderOf } from "../core/config";
 import type { Controller, ControllerEvents } from "../core/controller";
 import type { InputState } from "../core/gip";
-import type { Direction } from "../core/live";
+import type { Direction, Stick, Sticks } from "../core/live";
 import { GIP, INPUT_BITS, MODEL, PROTOCOL, RECORD, USUAL_MAPPING } from "../core/format";
-
-export type Stick = "L3" | "R3";
 
 const CABLE_MODE = 2;
 const BLOCK_TIME = 60;               // milliseconds; so that there is something to see while it saves
@@ -42,7 +40,7 @@ export class ExampleController implements Controller {
   readonly #blockTime: number;
   #record: Uint8Array;
   #held: Button | null = null;
-  #sticks: Record<Stick, Direction> = { L3: [0, 0], R3: [0, 0] };
+  #sticks: Sticks = { L3: [0, 0], R3: [0, 0] };
 
   constructor(record: Uint8Array, events: ControllerEvents, blockTime = BLOCK_TIME) {
     this.#record = record;

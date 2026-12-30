@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Button } from "../core/config";
-  import type { Stick } from "../example/controller";
+  import type { Stick } from "../core/live";
   import type { Session } from "../state/session.svelte";
   import { t, term } from "../texts/texts.svelte";
   import Drawing from "./Drawing.svelte";

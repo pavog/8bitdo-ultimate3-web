@@ -124,6 +124,16 @@ export function isEmpty(profile: Profile): boolean {
   return RECORD.unusedFlags.some((flag) => flag === profile.flag);
 }
 
+/** What a button sends in this profile. */
+export function sentBy(button: Button, profile: Profile): string {
+  return profile.mapping?.[button] ?? USUAL_MAPPING[button];
+}
+
+/** The buttons that send this key in this profile. */
+export function sourcesOf(key: string, profile: Profile): Button[] {
+  return BUTTONS.filter((button) => sentBy(button, profile) === key);
+}
+
 /** The buttons that send something else than usual, with what they send. */
 export function changedButtons(mapping: Mapping): [Button, string][] {
   const changed = BUTTONS.filter((button) => mapping[button] !== USUAL_MAPPING[button]);
