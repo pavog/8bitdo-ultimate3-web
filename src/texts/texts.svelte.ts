@@ -1,18 +1,12 @@
 /** Everything that the page says, in the language of the user. */
-import type { Values } from "../core/problem";
+import type { ProblemCode, Values } from "../core/problem";
 import { Problem } from "../core/problem";
+import type { Explanation } from "./de";
 import { de, problemsDe, termsDe } from "./de";
 import { en, problemsEn } from "./en";
 
 export type Language = "de" | "en";
 export type TextKey = keyof typeof de;
-export type ProblemCode = keyof typeof problemsDe;
-
-export interface Explanation {
-  what: string;
-  meaning: string;
-  remedy: string;
-}
 
 const TEXTS: Record<Language, Record<TextKey, string>> = { de, en };
 const PROBLEMS: Record<Language, Record<ProblemCode, Explanation>> = { de: problemsDe, en: problemsEn };

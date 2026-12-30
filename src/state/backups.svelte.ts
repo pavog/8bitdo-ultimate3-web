@@ -2,7 +2,7 @@
 import { areEqual } from "../core/bytes";
 import { isDamaged } from "../core/config";
 import { note } from "../core/journal";
-import { describeError, Problem } from "../core/problem";
+import { describeError, messageOf, Problem } from "../core/problem";
 import type { Storage } from "../core/storage";
 import { MODEL } from "../core/format";
 
@@ -76,8 +76,7 @@ export class Backups {
     try {
       this.#storage.write(name, text);
     } catch (error) {
-      const reason = error instanceof Error ? error.message.replace(/\.$/, "") : String(error);
-      throw new Problem("backups_unusable", { reason }, describeError(error), error);
+      throw new Problem("backups_unusable", { reason: messageOf(error) }, describeError(error), error);
     }
   }
 
@@ -107,8 +106,8 @@ export class Backups {
     try {
       bytes = new Uint8Array(await file.arrayBuffer());
     } catch (error) {
-      const reason = error instanceof Error ? error.message.replace(/\.$/, "") : String(error);
-      throw new Problem("file_unreadable", { file: file.name, reason }, describeError(error), error);
+      const values = { file: file.name, reason: messageOf(error) };
+      throw new Problem("file_unreadable", values, describeError(error), error);
     }
     if (bytes.length !== MODEL.configSize) {
       throw new Problem("backup_size", { file: file.name, size: bytes.length, expected: MODEL.configSize });
