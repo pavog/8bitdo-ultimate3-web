@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import Choice from "../../components/Choice.svelte";
   import Title from "../../components/Title.svelte";
   import Workspace from "../../components/Workspace.svelte";
@@ -41,7 +42,12 @@
     if (button === "RT" && vibration.strengths.rightTrigger) return "down shaking";
     return "";
   }
+
+  // the motors must not go on while nobody looks at the page that can stop them
+  onDestroy(() => vibration.stop());
 </script>
+
+<svelte:document onvisibilitychange={() => { if (document.hidden) vibration.stop(); }} />
 
 {#snippet head()}
   <Title title={t("vibration.title")} {about} />

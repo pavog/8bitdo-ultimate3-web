@@ -153,6 +153,20 @@ test("tests the vibration, and stops when the user goes elsewhere", async ({ pag
   await expect.poll(() => page.evaluate(() => fakeUsb.vibrations.at(-1)?.slice(2, 6))).toEqual([0, 0, 0, 0]);
 });
 
+test("stops the vibration when nobody sees the page any more", async ({ page }) => {
+  await connect(page);
+  await goTo(page, "Demo");
+  await page.getByRole("button", { name: "Autofahren" }).click();
+  await page.evaluate(() => fakeUsb.press(0, 0, 1023));
+  await expect.poll(() => page.evaluate(() => fakeUsb.vibrations.at(-1)?.[3])).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.getByRole("heading", { name: "Kein Motor läuft" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => fakeUsb.vibrations.at(-1)?.slice(2, 6))).toEqual([0, 0, 0, 0]);
+});
+
 test("keeps backups in the browser, and gives and takes files", async ({ page }) => {
   await connect(page);
   await goTo(page, "Sicherungen");
