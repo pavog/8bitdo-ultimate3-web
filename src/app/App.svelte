@@ -15,14 +15,9 @@
   const wouldLoseSomething = $derived(!session.isExample && (session.editor.changeCount > 0 || session.work !== null));
 
   $effect(() => session.watch());
-  // the motors must not go on while nobody looks at the page that can stop them
-  $effect(() => {
-    if (session.page !== "vibration") vibration.stop();
-  });
 </script>
 
 <svelte:head><title>{t("app.title")}</title></svelte:head>
-<svelte:document onvisibilitychange={() => { if (document.hidden) vibration.stop(); }} />
 <svelte:window
   onstorage={() => session.backups.load()}
   onbeforeunload={(event) => { if (wouldLoseSomething) event.preventDefault(); }} />

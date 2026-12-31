@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  /** How a button looks. Without a look of its own, it is as on the controller. */
+  export type Look = "" | "other" | "unsaved" | "tested" | "down" | "down shaking" | "waiting";
+</script>
+
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Button } from "../core/config";
@@ -13,8 +18,7 @@
   interface Props {
     /** Which of the lights is on. */
     light?: number | null;
-    /** How a button looks: other, unsaved, tested, down, shaking. */
-    look?: (button: Button) => string;
+    look?: (button: Button) => Look;
     /** What a button says to somebody who does not see it. Without this, the buttons are only a picture. */
     label?: (button: Button) => string;
     selected?: Button | null;

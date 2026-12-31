@@ -4,6 +4,7 @@
   import { isEmpty, sentBy } from "../../core/config";
   import { BUTTONS, NAME_LENGTH, USUAL_MAPPING } from "../../core/format";
   import { needsRoomBeside } from "../../drawing/callouts";
+  import type { Look } from "../../drawing/Drawing.svelte";
   import Drawing from "../../drawing/Drawing.svelte";
   import type { Session } from "../../state/session.svelte";
   import { hasRoomBeside, isPhone, isStacked } from "../../state/window.svelte";
@@ -34,7 +35,7 @@
     return isStacked.current ? others.length > 0 : explained.length < others.length;
   });
 
-  function look(button: Button): string {
+  function look(button: Button): Look {
     if (session.live.arriving.has(button)) return "down";
     if (editor.isChanged(button)) return "unsaved";
     return others.includes(button) ? "other" : "";
