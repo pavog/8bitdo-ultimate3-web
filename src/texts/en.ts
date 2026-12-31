@@ -1,4 +1,5 @@
-import type { de, problemsDe } from "./de";
+import type { ProblemCode } from "../core/problem";
+import type { de, Explanation } from "./de";
 
 export const en: Record<keyof typeof de, string> = {
   "app.title": "Ultimate 3 profiles",
@@ -227,7 +228,7 @@ export const en: Record<keyof typeof de, string> = {
   "demo.racing": "Racing",
 };
 
-export const problemsEn: Record<keyof typeof problemsDe, { what: string; meaning: string; remedy: string }> = {
+export const problemsEn: Record<ProblemCode, Explanation> = {
   "usb_lost": {
     "what": "{name} is not connected over USB any more.",
     "meaning": "The cable was unplugged, or the controller switched itself off after about a minute without use.",

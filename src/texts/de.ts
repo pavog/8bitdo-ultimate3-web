@@ -1,3 +1,11 @@
+import type { ProblemCode } from "../core/problem";
+
+export interface Explanation {
+  what: string;
+  meaning: string;
+  remedy: string;
+}
+
 /** Everything that the page says in German. The English texts have the same keys, the compiler makes sure of that. */
 export const de = {
   "app.title": "Ultimate 3 Profile",
@@ -252,7 +260,7 @@ export const termsDe: Readonly<Record<string, string>> = {
   "option.swap triggers": "Trigger vertauscht",
 };
 
-export const problemsDe = {
+export const problemsDe: Record<ProblemCode, Explanation> = {
   "usb_lost": {
     "what": "{name} ist nicht mehr über USB verbunden.",
     "meaning": "Das Kabel wurde abgezogen, oder der Controller hat sich nach etwa einer Minute ohne Benutzung abgeschaltet.",
@@ -393,4 +401,4 @@ export const problemsDe = {
     "meaning": "Mit diesem Fehler hat die Seite nicht gerechnet.",
     "remedy": "Lade die Seite neu. Passiert es wieder, hilft das Protokoll aus den Einstellungen bei der Suche.",
   },
-} as const;
+};

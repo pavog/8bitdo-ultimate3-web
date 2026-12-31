@@ -4,7 +4,7 @@ import { GIP, MODEL } from "../core/format";
 import type { Cable, Controller, ControllerEvents } from "../core/controller";
 import { CableController } from "../core/controller";
 import type { GipSession } from "../core/gip";
-import { describeError, Problem } from "../core/problem";
+import { describeError, messageOf, Problem } from "../core/problem";
 
 const CONFIGURATION = 1;
 const INTERFACE = 0;                 // of an Xbox controller: ff/47/d0
@@ -62,8 +62,8 @@ type UsbProblem = "usb_failed" | "usb_busy" | "usb_lost" | "usb_taken_by_system"
 
 function explain(error: unknown, code: UsbProblem): Problem {
   if (error instanceof Problem) return error;
-  const reason = error instanceof Error ? error.message.replace(/\.$/, "") : String(error);
-  return new Problem(isGone(error) ? "usb_lost" : code, { name: MODEL.name, reason }, describeError(error), error);
+  const values = { name: MODEL.name, reason: messageOf(error) };
+  return new Problem(isGone(error) ? "usb_lost" : code, values, describeError(error), error);
 }
 
 /** Everywhere but on the Mac, it is the driver of the system that has the controller. */
