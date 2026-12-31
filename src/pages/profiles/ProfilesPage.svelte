@@ -2,12 +2,11 @@
   import Icon from "../../components/Icon.svelte";
   import Workspace from "../../components/Workspace.svelte";
   import type { Button, Range } from "../../core/config";
-  import { isEmpty, strengthRange } from "../../core/config";
+  import { isEmpty, sentBy, strengthRange } from "../../core/config";
   import { BUTTONS, MOTORS, NAME_LENGTH, SWAPPING_BUTTONS, USUAL_MAPPING } from "../../core/format";
   import { calloutsFor, needsRoomBeside } from "../../drawing/callouts";
   import Drawing from "../../drawing/Drawing.svelte";
   import type { Session } from "../../state/session.svelte";
-  import { sentBy } from "../../state/session.svelte";
   import { hasRoomBeside, isPhone, isStacked } from "../../state/window.svelte";
   import { listing, sentence, t, term } from "../../texts/texts.svelte";
   import { titleOf } from "../../texts/titles";

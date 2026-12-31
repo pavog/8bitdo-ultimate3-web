@@ -1,16 +1,19 @@
 /** The controller, what is on it, and what the user changed. Everything that the pages show comes from here. */
 import { areEqual } from "../core/bytes";
-import type { Button, Change, Configuration, Profile } from "../core/config";
-import { changeProfile, decode, decodeHeader, encodeName, withChecksum, withHeaderOf } from "../core/config";
+import type { Changes } from "../core/changes";
+import { differentButtons, differentProfiles, hasSameProfiles, missingKeys, withChanges } from "../core/changes";
+import type { Button, Change, Configuration } from "../core/config";
+import { decode, decodeHeader, encodeName, sentBy, sourcesOf, withHeaderOf } from "../core/config";
 import type { Controller, ControllerEvents } from "../core/controller";
 import type { InputState } from "../core/gip";
 import { note } from "../core/journal";
-import type { Direction } from "../core/live";
+import type { Sticks } from "../core/live";
 import { fraction, pressed } from "../core/live";
 import { asProblem, Problem } from "../core/problem";
+import { checkSaved, codeForFailure } from "../core/saving";
 import { browserStorage, PassingStorage } from "../core/storage";
 import { earlierExampleRecords, ExampleController, exampleRecord } from "../example/controller";
-import { BUTTONS, INPUT_BITS, MODEL, USUAL_MAPPING } from "../core/format";
+import { MODEL } from "../core/format";
 import { t } from "../texts/texts.svelte";
 import { chooseDevice, findKnownDevice, isController, isSupported, openController } from "../transport/usb";
 import type { Backup, Reason } from "./backups.svelte";
@@ -22,11 +25,6 @@ export type Page = (typeof PAGES)[number];
 export type Link = "none" | "connecting" | "open" | "lost";
 export type Work = Extract<Reason, "saving" | "restoring" | "undoing">;
 
-/** Without these, many games cannot be used. */
-const IMPORTANT_KEYS = ["A", "B", "Menu", "Xbox"];
-/** What a controller reports. It keeps Xbox, Star, P1 and P2 for itself. */
-export const REPORTED_BUTTONS: readonly Button[] =
-  BUTTONS.filter((name) => name in INPUT_BITS || name === "LT" || name === "RT");
 const HEADER_INTERVAL = 1000;        // milliseconds between two looks at which profile is active
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -37,19 +35,12 @@ export interface Finished {
   before: Uint8Array;
 }
 
-type Changes = Readonly<Record<number, Change>>;
-
 /** Something that is to be written to the controller. */
 interface Attempt {
   work: Work;
   before: Uint8Array;
   wanted: Uint8Array;
   changes: Changes;
-}
-
-/** What a button sends in this profile. */
-export function sentBy(button: Button, profile: Profile): string {
-  return profile.mapping?.[button] ?? USUAL_MAPPING[button];
 }
 
 export class Session {
@@ -90,8 +81,7 @@ export class Session {
   readonly changeCount = $derived(this.#numbers().reduce((sum, number) => sum + this.countChanges(number), 0));
   /** The names of everything that arrives from the controller now. */
   readonly arriving = $derived<ReadonlySet<string>>(this.input ? pressed(this.input) : new Set());
-  /** How far the sticks are moved. */
-  readonly sticks = $derived<Record<"L3" | "R3", Direction>>({
+  readonly sticks = $derived<Sticks>({
     L3: fraction(this.input?.leftStick ?? [0, 0]),
     R3: fraction(this.input?.rightStick ?? [0, 0]),
   });
@@ -280,7 +270,7 @@ export class Session {
   /** How `BUTTONS` have to be pressed for this key, in the profile that is active. */
   sourcesOf(key: string): Button[] {
     const active = this.original?.profiles.find(({ number }) => number === this.activeProfile);
-    return active ? BUTTONS.filter((name) => sentBy(name, active) === key) : [];
+    return active ? sourcesOf(key, active) : [];
   }
 
   // ---------------------------------------------------------------- changing
@@ -292,7 +282,7 @@ export class Session {
   countChanges(number: number): number {
     const [now, before] = [this.current?.profiles[number - 1], this.original?.profiles[number - 1]];
     if (!now || !before) return 0;
-    return BUTTONS.filter((name) => this.isChanged(name, number)).length + Number(now.name !== before.name);
+    return differentButtons(now, before).length + Number(now.name !== before.name);
   }
 
   setKey(key: string): void {
@@ -345,7 +335,7 @@ export class Session {
   #findMissing(): { number: number; keys: string[] } | null {
     for (const number of this.changedProfiles) {
       const profile = this.current?.profiles[number - 1];
-      const keys = IMPORTANT_KEYS.filter((key) => profile && !BUTTONS.some((name) => sentBy(name, profile) === key));
+      const keys = profile ? missingKeys(profile) : [];
       if (keys.length) return { number, keys };
     }
     return null;
@@ -468,35 +458,4 @@ export class Session {
   get motors(): Pick<Controller, "vibrate"> | null {
     return this.#controller;
   }
-}
-
-function withChanges(record: Uint8Array, changes: Changes): Uint8Array {
-  const numbers = Object.keys(changes).map(Number);
-  const apply = (changed: Uint8Array, number: number) =>
-    changeProfile(changed, number, changes[number] ?? { buttons: {} });
-  return numbers.reduce(apply, record);
-}
-
-function differentProfiles(before: Uint8Array, after: Uint8Array): number[] {
-  const [old, now] = [decode(before), decode(after)];
-  return now.profiles.filter((profile, index) => JSON.stringify(profile) !== JSON.stringify(old.profiles[index]))
-    .map(({ number }) => number);
-}
-
-/** Compares what the profiles mean. Some bytes in them are changed by the controller itself, some time after saving. */
-function hasSameProfiles(one: Uint8Array, other: Uint8Array): boolean {
-  return differentProfiles(one, other).length === 0;
-}
-
-/** Right after saving, every byte has to be as it was sent. Only the header is up to the controller. */
-function checkSaved(wanted: Uint8Array, record: Uint8Array): void {
-  const expected = withChecksum(withHeaderOf(wanted, record));
-  const count = expected.filter((byte, index) => byte !== record[index]).length;
-  if (count) throw new Problem("saved_differently", { model: MODEL.name, count });
-}
-
-function codeForFailure({ before, wanted }: Attempt, now: Uint8Array | null) {
-  if (!now) return "not_written_unknown";
-  if (hasSameProfiles(now, before)) return "not_written_unchanged";
-  return hasSameProfiles(now, wanted) ? "not_written_arrived" : "not_written_partly";
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { isSameProfile } from "../../core/changes";
   import type { Configuration, Profile } from "../../core/config";
   import { changedButtons, decode } from "../../core/config";
   import type { Backup } from "../../state/backups.svelte";
@@ -52,7 +53,7 @@
   /** Whether the controller has something else in the place of this profile. */
   function isReplacing(profile: Profile, current: Configuration | null): boolean {
     const other = current?.profiles.find(({ number }) => number === profile.number);
-    return other !== undefined && JSON.stringify(profile) !== JSON.stringify(other);
+    return other !== undefined && !isSameProfile(profile, other);
   }
 
   function differenceOf({ record }: Backup): string {
