@@ -1,80 +1,85 @@
 # 8bitdo-ultimate3-web
 
-A web page that shows, backs up and changes the profiles of the **8BitDo Ultimate 3-mode Controller for Xbox**.
-It runs in the browser and needs no installation.
-It speaks English and German.
+Test, configure and back up the **8BitDo Ultimate 3-mode Controller for Xbox** in the browser, without installing anything.
+In English and German.
 
 **[Open the page](https://pavog.github.io/8bitdo-ultimate3-web/)**
 
-![A profile with one unsaved change](docs/screenshot.png)
+![Profiles: P1 is about to send LB](docs/screenshots/profiles.png)
+
+No controller at hand? "See an example" lets you try every page with a made-up one.
 
 This is an unofficial project and has nothing to do with 8BitDo.
 
-## What it does
+## Features
 
-- **Home:** shows live what arrives from the buttons, sticks and triggers, and counts which buttons you have tested.
-- **Profiles:** changes what the buttons send and the names of the profiles.
-- **Backups:** keeps the state from before every change, restores it, and saves it as a file.
-- **Demo:** runs the four motors, one at a time, in patterns, or while you press LT and RT.
+| Page | What it does |
+|---|---|
+| **Home** | shows buttons, sticks and triggers live, and counts which of 16 buttons you have tested |
+| **Profiles** | changes what each of the 20 buttons sends, including the paddles P1 and P2, and names the 3 profiles |
+| **Backups** | keeps the state from before every change, restores it, and saves it as a file |
+| **Demo** | runs the 4 motors one at a time, in 7 patterns, or while you press LT and RT |
 
-"See an example" shows a made-up controller, on which everything works in every browser, saving too.
+| Home | Backups | Demo |
+|---|---|---|
+| ![Home: P1 arrives as A](docs/screenshots/home.png) | ![Backups: what restoring would change](docs/screenshots/backups.png) | ![Demo: RT vibrates while it is pressed](docs/screenshots/demo.png) |
 
-## What you need
+## Requirements
 
-- a Mac with Chrome or Edge, because other browsers have no access to USB devices
-- the controller on its cable, switched on with the Xbox button
+| | Your controller | Example |
+|---|---|---|
+| Mac with Chrome or Edge | yes, on the cable | yes |
+| Mac with another browser | no, it has no access to USB devices | yes |
+| Windows, Linux | no, the driver of the system keeps the controller | yes |
+| Phone, tablet | no | yes |
 
-Windows and Linux do not work: their drivers do not let go of the controller.
-Phones and tablets show only the example.
+## How to use it
 
-## Good to know
+1. Plug in the controller with its cable and press the Xbox button, or it will only charge.
+2. Click "Connect controller" and choose it in the list that the browser shows.
+3. Under "Profiles", choose a profile, then a button in the drawing, then what it should send.
+4. Click "Save".
+   The page makes a backup first, and afterwards it reads the controller and compares.
+5. On the controller, press the small button below the three lights until the light of your profile is on.
+   Without this step, the profile has no effect.
 
-- The controller has separate profiles for the cable and for Bluetooth.
-  This page only changes the ones for the cable.
-- Sticks, triggers, vibration and the other options of a profile are only shown.
-  Their meaning comes from a sibling model and is not confirmed for this controller.
-- Before every change, the page makes a backup, and afterwards it reads the controller and compares.
-  If the connection breaks while it saves, it looks after the next connection what the controller has kept, and says so.
-- Connecting, testing the buttons, testing the vibration and saving were tried on a controller.
-  Restoring a backup, undoing and what happens when the connection breaks were only tested with a simulated one so far.
-- Backups stay in the browser.
-  The page sends nothing anywhere: its security policy forbids the browser every connection.
-- The page does not update the firmware.
+## Limits
 
-## Run it yourself
+- Only the profiles for the cable can be changed, the ones for Bluetooth are separate.
+- Sticks, triggers, vibration and the other options of a profile are only shown, because their meaning is not confirmed for this controller.
+- Backups stay in this browser until you save them as a file.
+- The page sends nothing anywhere, its security policy forbids it.
+- It does not update the firmware.
+- Connecting, testing and saving were tried on a real controller.
+  Restoring, undoing and a connection that breaks while saving were only tried with a simulated one.
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+## Development
+
+You need [Node.js](https://nodejs.org) 22.12, 24, or 26 and newer.
 
 ```bash
 npm install
+npm run dev
 ```
 
-```bash
-npm run build
-```
+The page is made with [Svelte](https://svelte.dev) and TypeScript:
 
-```bash
-npm run preview
-```
-
-Then open the address that it shows in Chrome.
-
-## Develop it
-
-| Command | What it does |
+| Folder | Content |
 |---|---|
-| `npm run dev` | starts the page and shows every change at once |
-| `npm run check` | checks the types |
-| `npm test` | tests the protocol and the state with a simulated controller |
-| `npm run test:browser` | builds the page and tests it in Chrome, which has to be installed |
+| `src/core` | messages, format of the profiles and vibration patterns, without any interface |
+| `src/transport` | access to the controller through WebUSB |
+| `src/demo` | the example controller |
+| `src/state` | connection, unsaved changes, backups and settings |
+| `src/pages`, `src/components` | what you see |
+| `src/texts` | all texts in English and German |
+| `tests`, `e2e` | tests without and with a browser |
 
-The page is made with [Svelte](https://svelte.dev) and TypeScript.
+How the controller talks over USB is described in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 Every push to `main` is checked and published on GitHub Pages.
-The protocol and what is known about it are described in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
-## Thanks and license
+## Credits and license
 
 This project started from [8bitdo-ultimate2-linux](https://github.com/MiguelSanzBr/8bitdo-ultimate2-linux) by Miguel Sanz, and the drawing of the controller is partly from there.
 [8bitdo-3E-customuGui](https://github.com/man33li/8bitdo-3E-customuGui) and [8bitdo-gyro](https://github.com/AriesAlex/8bitdo-gyro) showed how sibling models are configured over USB.
 
-It is available under the [MIT License](LICENSE).
+[MIT License](LICENSE)
