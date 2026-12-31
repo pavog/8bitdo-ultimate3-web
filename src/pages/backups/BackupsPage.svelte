@@ -1,14 +1,14 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { dayOf, timeOf, whenOf } from "../components/times";
-  import type { Configuration, Profile } from "../core/config";
-  import { changedButtons, decode } from "../core/config";
-  import type { Backup } from "../state/backups.svelte";
-  import { fileName } from "../state/backups.svelte";
-  import type { Session } from "../state/session.svelte";
-  import { titleOf } from "../state/session.svelte";
-  import { isPhone } from "../state/window.svelte";
-  import { explain, listing, modeName, t, term } from "../texts/texts.svelte";
+  import type { Configuration, Profile } from "../../core/config";
+  import { changedButtons, decode } from "../../core/config";
+  import type { Backup } from "../../state/backups.svelte";
+  import { fileName } from "../../state/backups.svelte";
+  import type { Session } from "../../state/session.svelte";
+  import { isPhone } from "../../state/window.svelte";
+  import { explain, listing, modeName, t, term } from "../../texts/texts.svelte";
+  import { titleOf } from "../../texts/titles";
+  import { dayOf, timeOf, whenOf } from "../../texts/times";
 
   const { session }: { session: Session } = $props();
 

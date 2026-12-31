@@ -5,7 +5,7 @@
   import type { Session } from "../state/session.svelte";
   import { isPhone } from "../state/window.svelte";
   import { explain, listing, t, term } from "../texts/texts.svelte";
-  import { timeOf, whenOf } from "./times";
+  import { timeOf, whenOf } from "../texts/times";
 
   interface Action {
     text: string;

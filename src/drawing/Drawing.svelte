@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Button } from "../core/config";
-  import type { Direction } from "../core/live";
   import { BUTTONS } from "../core/format";
+  import type { Direction } from "../core/live";
+  import { isPhone } from "../state/window.svelte";
+  import { t } from "../texts/texts.svelte";
   import {
     BEHIND_THE_BODY, BODY, LABELS, LIGHTS, PROFILE_BUTTON, SHARE_BUTTON, STICK_RADIUS, STICKS,
   } from "./geometry";
-  import { isPhone } from "../state/window.svelte";
-  import { t } from "../texts/texts.svelte";
   import { curve, middleOf, shapeOf, sign, star } from "./shapes";
 
   interface Props {

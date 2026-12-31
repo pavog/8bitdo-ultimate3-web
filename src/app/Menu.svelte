@@ -1,9 +1,9 @@
 <script lang="ts">
+  import Icon from "../components/Icon.svelte";
   import type { Session } from "../state/session.svelte";
   import { PAGES } from "../state/session.svelte";
   import { canConnect, isHandheld } from "../state/window.svelte";
   import { t } from "../texts/texts.svelte";
-  import Icon from "./Icon.svelte";
   import Settings from "./Settings.svelte";
 
   const { session }: { session: Session } = $props();

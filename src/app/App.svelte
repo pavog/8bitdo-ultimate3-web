@@ -1,14 +1,14 @@
 <script lang="ts">
-  import Bar from "./components/Bar.svelte";
-  import Menu from "./components/Menu.svelte";
-  import BackupsPage from "./pages/BackupsPage.svelte";
-  import HomePage from "./pages/HomePage.svelte";
-  import ProfilesPage from "./pages/ProfilesPage.svelte";
-  import StartPage from "./pages/StartPage.svelte";
-  import VibrationPage from "./pages/VibrationPage.svelte";
-  import { Session } from "./state/session.svelte";
-  import { VibrationTest } from "./state/vibration.svelte";
-  import { t } from "./texts/texts.svelte";
+  import BackupsPage from "../pages/backups/BackupsPage.svelte";
+  import HomePage from "../pages/home/HomePage.svelte";
+  import ProfilesPage from "../pages/profiles/ProfilesPage.svelte";
+  import StartPage from "../pages/start/StartPage.svelte";
+  import VibrationPage from "../pages/vibration/VibrationPage.svelte";
+  import { Session } from "../state/session.svelte";
+  import { VibrationTest } from "../state/vibration.svelte";
+  import { t } from "../texts/texts.svelte";
+  import Bar from "./Bar.svelte";
+  import Menu from "./Menu.svelte";
 
   const session = new Session();
   const vibration = new VibrationTest(session);
