@@ -68,9 +68,12 @@ The page is made with [Svelte](https://svelte.dev) and TypeScript:
 |---|---|
 | `src/core` | messages, format of the profiles and vibration patterns, without any interface |
 | `src/transport` | access to the controller through WebUSB |
-| `src/demo` | the example controller |
+| `src/example` | the example controller |
 | `src/state` | connection, unsaved changes, backups and settings |
-| `src/pages`, `src/components` | what you see |
+| `src/app` | what is around every page: menu, messages and settings |
+| `src/pages` | the pages, each in a folder of its own |
+| `src/drawing` | the drawing of the controller |
+| `src/components` | parts that several pages use |
 | `src/texts` | all texts in English and German |
 | `tests`, `e2e` | tests without and with a browser |
 
