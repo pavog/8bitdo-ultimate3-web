@@ -25,6 +25,7 @@
 
   const { session }: { session: Session } = $props();
 
+  const editor = $derived(session.editor);
   const profiles = (numbers: readonly number[]) => t("bar.profile", { numbers: listing(numbers) });
   const where = (numbers: readonly number[]) => t("bar.where", { profiles: profiles(numbers) });
 
@@ -38,12 +39,12 @@
     if (session.link === "connecting" && session.record) {
       return { look: "busy", first: t("bar.connecting"), second: t("bar.keep_cable") };
     }
-    return session.page === "profiles" && session.changeCount ? changed() : null;
+    return session.page === "profiles" && editor.changeCount ? changed() : null;
   });
 
   function working(): Message {
     const texts = {
-      saving: t("bar.saving", { profiles: profiles(session.changedProfiles) }),
+      saving: t("bar.saving", { profiles: profiles(editor.changedProfiles) }),
       restoring: t("bar.restoring"),
       undoing: t("bar.undoing"),
     };
@@ -83,19 +84,19 @@
   }
 
   function lost(at: Date): Message {
-    const second = session.changeCount ? t("bar.lost_changes") : t("bar.lost_remedy");
+    const second = editor.changeCount ? t("bar.lost_changes") : t("bar.lost_remedy");
     return { look: "lost", first: t("bar.lost", { time: timeOf(at) }), second };
   }
 
   function changed(): Message {
-    const count = session.changeCount;
+    const count = editor.changeCount;
     const changes = count === 1 ? t("bar.changes.one") : t("bar.changes.many", { count });
-    const place = where(session.changedProfiles);
+    const place = where(editor.changedProfiles);
     const actions = [
       { text: t("bar.discard"), run: () => session.discard() },
       { text: t("bar.save"), isMain: true, run: () => void session.save() },
     ];
-    const { missing } = session;
+    const { missing } = editor;
     if (missing) {
       const keys = listing(missing.keys.map((key) => term("key", key)));
       const second = t("bar.missing", { number: missing.number, keys });

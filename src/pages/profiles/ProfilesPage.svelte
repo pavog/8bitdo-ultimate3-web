@@ -15,14 +15,15 @@
 
   const { session }: { session: Session } = $props();
 
-  const profile = $derived(session.profile);
+  const editor = $derived(session.editor);
+  const profile = $derived(editor.profile);
   const isEditable = $derived(profile !== null && (profile.isUsed || isEmpty(profile)));
   const isBusy = $derived(session.work !== null);
-  const buttonName = $derived(term("key", session.button));
-  const key = $derived(profile ? sentBy(session.button, profile) : "");
+  const buttonName = $derived(term("key", editor.button));
+  const key = $derived(profile ? sentBy(editor.button, profile) : "");
   const others = $derived(profile ? BUTTONS.filter((name) => sentBy(name, profile) !== USUAL_MAPPING[name]) : []);
   const sorted = $derived([...others].sort((one, other) => term("key", one).localeCompare(term("key", other))));
-  const canSwap = $derived(SWAPPING_BUTTONS.some((name) => name === session.button));
+  const canSwap = $derived(SWAPPING_BUTTONS.some((name) => name === editor.button));
   const needsSwitch = $derived(
     session.finished !== null && !session.finished.profiles.includes(session.activeProfile ?? 0));
   /** The buttons whose line in the drawing says what they send. */
@@ -36,16 +37,16 @@
     if (isPhone.current) return others.some((name) => name !== "P1" && name !== "P2");
     return isStacked.current ? others.length > 0 : explained.length < others.length;
   });
-  const isUnsaved = $derived(session.isChanged(session.button));
+  const isUnsaved = $derived(editor.isChanged(editor.button));
   /** What the button sends as long as nothing is saved. */
   const keyBefore = $derived.by(() => {
-    const before = session.original?.profiles[session.shown - 1];
-    return before ? term("key", sentBy(session.button, before)) : "";
+    const before = editor.original?.profiles[editor.shown - 1];
+    return before ? term("key", sentBy(editor.button, before)) : "";
   });
 
   function look(button: Button): string {
-    if (session.arriving.has(button)) return "down";
-    if (session.isChanged(button)) return "unsaved";
+    if (session.live.arriving.has(button)) return "down";
+    if (editor.isChanged(button)) return "unsaved";
     return others.includes(button) ? "other" : "";
   }
 
@@ -54,7 +55,7 @@
 
   function stateOf(number: number): { text: string; look: string } {
     const isActive = number === session.activeProfile;
-    if (session.countChanges(number)) {
+    if (editor.countChanges(number)) {
       // on a phone, there is only room for what matters more
       const isBothShown = isActive && !isPhone.current;
       return { text: isBothShown ? t("profile.active_changed") : t("profile.changed"), look: "changed" };
@@ -84,13 +85,13 @@
 
   function rename(event: Event & { currentTarget: HTMLInputElement }): void {
     session.setName(event.currentTarget.value);
-    if (!session.problem) event.currentTarget.value = session.profile?.name ?? "";
+    if (!session.problem) event.currentTarget.value = editor.profile?.name ?? "";
   }
 </script>
 
 {#snippet lines()}
   {#each callouts as { button, line, at, anchor } (button)}
-    {const isNew = $derived(session.isChanged(button))}
+    {const isNew = $derived(editor.isChanged(button))}
     <path class={["line", isNew && "new"]} d={line} />
     <text class={["call", anchor, isNew && "new"]} x={at[0]} y={at[1]}>{t("drawing.call", { key: sent(button) })}</text>
   {/each}
@@ -98,11 +99,11 @@
 
 {#snippet profiles()}
   <div class="profiles" role="tablist" aria-label={t("profile.list")}>
-    {#each session.current?.profiles ?? [] as { number, ...rest } (number)}
+    {#each editor.current?.profiles ?? [] as { number, ...rest } (number)}
       {const state = $derived(stateOf(number))}
       <button
-        class="profile press" role="tab" aria-selected={session.shown === number} data-profile={number}
-        onclick={() => (session.shown = number)}>
+        class="profile press" role="tab" aria-selected={editor.shown === number} data-profile={number}
+        onclick={() => (editor.shown = number)}>
         <span class="lights">
           {#each [1, 2, 3] as light (light)}<i class={{ on: light === number }}></i>{/each}
         </span>
@@ -115,8 +116,8 @@
 
 {#snippet drawing()}
   <Drawing
-    light={session.shown} {look} label={sends} selected={session.button}
-    onselect={(button) => (session.button = button)} sticks={session.sticks} inFront={lines} hint={needsSwitch}
+    light={editor.shown} {look} label={sends} selected={editor.button}
+    onselect={(button) => (editor.button = button)} sticks={session.live.sticks} inFront={lines} hint={needsSwitch}
     onswitch={session.example ? () => session.switchExampleProfile() : undefined} isFaded={session.link !== "open"} />
 {/snippet}
 
@@ -125,8 +126,8 @@
 {/snippet}
 
 {#snippet reset()}
-  {#if key !== USUAL_MAPPING[session.button] && !isBusy}
-    <button class="quiet" onclick={() => session.setKey(USUAL_MAPPING[session.button])}>{t("profiles.reset")}</button>
+  {#if key !== USUAL_MAPPING[editor.button] && !isBusy}
+    <button class="quiet" onclick={() => session.setKey(USUAL_MAPPING[editor.button])}>{t("profiles.reset")}</button>
   {/if}
 {/snippet}
 
@@ -138,19 +139,19 @@
   {#if profile && isEditable}
     <div class="head sends">
       <div>
-        <h2>{sends(session.button)}</h2>
+        <h2>{sends(editor.button)}</h2>
         {#if !isPhone.current}{@render before()}{/if}
       </div>
       {#if !isPhone.current}{@render reset()}{/if}
     </div>
     <Palette
       name={buttonName} value={key} {canSwap} disabled={isBusy} onchoose={(wanted) => session.setKey(wanted)} />
-    {#if isPhone.current && (isUnsaved || key !== USUAL_MAPPING[session.button])}
+    {#if isPhone.current && (isUnsaved || key !== USUAL_MAPPING[editor.button])}
       <div class="head afterwards">{@render before()}{@render reset()}</div>
     {/if}
   {:else}
     <h2>{t("profile.unreadable")}</h2>
-    <p>{t("profiles.unreadable", { number: session.shown })}</p>
+    <p>{t("profiles.unreadable", { number: editor.shown })}</p>
   {/if}
 {/snippet}
 
@@ -160,14 +161,14 @@
     {#if isEmpty(profile)}<p class="muted">{t("profiles.is_empty")}</p>{/if}
     {#if isListShown}
       <div>
-        <span class="muted little">{t("profiles.different", { number: session.shown })}</span>
+        <span class="muted little">{t("profiles.different", { number: editor.shown })}</span>
         <ul>
           {#each sorted as button (button)}
             <li>
-              <button onclick={() => (session.button = button)}>
+              <button onclick={() => (editor.button = button)}>
                 <b>{term("key", button)}</b>
                 <span>{t("drawing.call", { key: sent(button) })}</span>
-                {#if session.isChanged(button)}<span class="new">{t("profiles.new")}</span>{/if}
+                {#if editor.isChanged(button)}<span class="new">{t("profiles.new")}</span>{/if}
               </button>
             </li>
           {/each}
@@ -175,10 +176,10 @@
       </div>
     {/if}
     <label class="group">
-      <span class="muted little">{t("profiles.name", { number: session.shown })}</span>
+      <span class="muted little">{t("profiles.name", { number: editor.shown })}</span>
       <input
         maxlength={NAME_LENGTH} value={profile.name} disabled={isBusy} autocomplete="off" spellcheck="false"
-        placeholder={t("profile.number", { number: session.shown })} onchange={rename}>
+        placeholder={t("profile.number", { number: editor.shown })} onchange={rename}>
     </label>
     {#if profile.isUsed}
       <details>

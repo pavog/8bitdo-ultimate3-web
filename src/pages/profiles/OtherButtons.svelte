@@ -7,24 +7,25 @@
   /** For a phone, where the buttons in the drawing are too small for a finger: which button to change. */
   const { session, sends }: { session: Session; sends: (button: Button) => string } = $props();
 
+  const editor = $derived(session.editor);
   const PADDLES = ["P1", "P2"] as const;
   const OTHERS = BUTTONS.filter((name) => !PADDLES.some((paddle) => paddle === name));
-  const other = $derived(OTHERS.find((name) => name === session.button));
+  const other = $derived(OTHERS.find((name) => name === editor.button));
 
   function choose(event: Event & { currentTarget: HTMLSelectElement }): void {
     const chosen = OTHERS.find((name) => name === event.currentTarget.value);
-    if (chosen) session.button = chosen;
+    if (chosen) editor.button = chosen;
   }
 </script>
 
 {#snippet words(button: Button)}
   <b>{term("key", button)}</b>
-  <span class={{ "unsaved-text": session.isChanged(button) }}>{t("drawing.call", { key: sends(button) })}</span>
+  <span class={{ "unsaved-text": editor.isChanged(button) }}>{t("drawing.call", { key: sends(button) })}</span>
 {/snippet}
 
 <div class="which" role="group" aria-label={t("profiles.which")}>
   {#each PADDLES as button (button)}
-    <button class="chip press" aria-pressed={session.button === button} onclick={() => (session.button = button)}>
+    <button class="chip press" aria-pressed={editor.button === button} onclick={() => (editor.button = button)}>
       {@render words(button)}
     </button>
   {/each}

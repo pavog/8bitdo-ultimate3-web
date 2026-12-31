@@ -23,8 +23,8 @@
     return { light: "none", name: t("link.none"), state: whyNone(), short: none };
   });
   const unsaved = $derived.by(() => {
-    if (session.changeCount === 1) return t("page.unsaved.one");
-    return t("page.unsaved.many", { count: session.changeCount });
+    if (session.editor.changeCount === 1) return t("page.unsaved.one");
+    return t("page.unsaved.many", { count: session.editor.changeCount });
   });
   const isConnectOffered = $derived(session.link === "none" && session.page === "backups" && canConnect());
 
@@ -55,8 +55,8 @@
       <button aria-current={session.page === page ? "page" : undefined} onclick={() => session.open(page)}>
         <Icon name={page} />
         <span>{t(`page.${page}`)}</span>
-        {#if page === "profiles" && session.changeCount}
-          <span class="count" title={unsaved}>{session.changeCount}</span>
+        {#if page === "profiles" && session.editor.changeCount}
+          <span class="count" title={unsaved}>{session.editor.changeCount}</span>
         {/if}
       </button>
     {/each}

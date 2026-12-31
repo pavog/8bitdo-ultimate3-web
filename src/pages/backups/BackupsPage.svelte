@@ -19,7 +19,7 @@
   const backups = $derived(session.backups);
   const selected = $derived(backups.selected);
   const then = $derived(selected && decode(selected.record));
-  const now = $derived(session.original);
+  const now = $derived(session.editor.original);
   const replaced = $derived(then ? then.profiles.filter((profile) => isReplacing(profile, now)) : []);
   const staying = $derived(then ? then.profiles.filter((profile) => !isReplacing(profile, now)) : []);
   const canBackUp = $derived(session.record !== null && session.link === "open" && !session.work);
@@ -32,7 +32,7 @@
     if (session.hasProfilesOf(selected.record)) return t("backups.why.same");
     if (!session.record) return t("backups.why.none");
     if (session.link !== "open") return t("backups.why.lost");
-    return session.changeCount ? t("backups.why.changes") : null;
+    return session.editor.changeCount ? t("backups.why.changes") : null;
   });
   const effect = $derived.by(() => {
     if (!now) return t("backups.content");

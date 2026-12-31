@@ -133,11 +133,11 @@ test("keeps the changes when the controller is gone, and goes on when it is back
   session.setKey("Y");
   fake.unplug();
   await vi.advanceTimersByTimeAsync(10);
-  expect([session.link, session.changeCount]).toEqual(["lost", 1]);
+  expect([session.link, session.editor.changeCount]).toEqual(["lost", 1]);
   expect(session.lostAt).toBeInstanceOf(Date);
   fake.plugIn();
   await vi.advanceTimersByTimeAsync(5000);
-  expect([session.link, session.changeCount, session.lostAt]).toEqual(["open", 1, null]);
+  expect([session.link, session.editor.changeCount, session.lostAt]).toEqual(["open", 1, null]);
   stop();
 });
 
@@ -146,56 +146,56 @@ test("shows what arrives and where it comes from", async () => {
   session.open("home");
   fake.press(A, 0, 1023);
   await vi.advanceTimersByTimeAsync(10);
-  expect([...session.arriving].sort()).toEqual(["A", "RT"]);
+  expect([...session.live.arriving].sort()).toEqual(["A", "RT"]);
   expect(session.sourcesOf("A")).toEqual(["A", "P1"]);
   fake.press(B);
   await vi.advanceTimersByTimeAsync(10);
-  expect([...session.arriving]).toEqual(["B"]);
-  expect([...session.tested].sort()).toEqual(["A", "B", "RT"]);
+  expect([...session.live.arriving]).toEqual(["B"]);
+  expect([...session.live.tested].sort()).toEqual(["A", "B", "RT"]);
 });
 
 test("notices when another profile gets active, but stays where changes are", async () => {
   await connect();
   fake.record[2] = 1;
   await vi.advanceTimersByTimeAsync(1500);
-  expect([session.activeProfile, session.shown]).toEqual([2, 2]);
+  expect([session.activeProfile, session.editor.shown]).toEqual([2, 2]);
   session.setKey("X");
   fake.record[2] = 2;
   await vi.advanceTimersByTimeAsync(1500);
-  expect([session.activeProfile, session.shown]).toEqual([3, 2]);
+  expect([session.activeProfile, session.editor.shown]).toEqual([3, 2]);
 });
 
 test("counts changes, and forgets one that is taken back", async () => {
   await connect();
   session.setKey("Y");
   session.setName("Rallye");
-  expect([session.changeCount, session.changedProfiles]).toEqual([2, [1]]);
+  expect([session.editor.changeCount, session.editor.changedProfiles]).toEqual([2, [1]]);
   session.setKey("A");
   session.setName("P1 = A");
-  expect([session.changeCount, session.changes]).toEqual([0, {}]);
+  expect([session.editor.changeCount, session.editor.changes]).toEqual([0, {}]);
 });
 
 test("creates an empty profile with the first change, and empties it again without one", async () => {
   await connect();
-  session.shown = 3;
+  session.editor.shown = 3;
   session.setKey("A");
-  expect(session.profile).toMatchObject({ isUsed: true, name: "Profile 3" });
+  expect(session.editor.profile).toMatchObject({ isUsed: true, name: "Profile 3" });
   session.setKey("nothing");
   session.discard();
-  expect(session.profile?.isUsed).toBe(false);
+  expect(session.editor.profile?.isUsed).toBe(false);
 });
 
 test("warns if an important key is nowhere any more", async () => {
   await connect();
-  session.button = "Menu";
+  session.editor.button = "Menu";
   session.setKey("X");
-  expect(session.missing).toEqual({ number: 1, keys: ["Menu"] });
+  expect(session.editor.missing).toEqual({ number: 1, keys: ["Menu"] });
 });
 
 test("refuses a name that cannot be saved", async () => {
   await connect();
   session.setName("a\u202eb");
-  expect([session.problem?.code, session.changeCount]).toEqual(["name_character", 0]);
+  expect([session.problem?.code, session.editor.changeCount]).toEqual(["name_character", 0]);
 });
 
 test("saves with the messages that the controller expects, after a backup", async () => {
@@ -205,7 +205,7 @@ test("saves with the messages that the controller expects, after a backup", asyn
   expect(fake.requests.filter((request) => fromHex(request)[1] !== COMMANDS.read)).toEqual(cases.writing);
   expect(session.problem).toBeNull();
   expect(session.finished).toMatchObject({ work: "saving", profiles: [1] });
-  expect([keyIn(fake.saved, "P1"), keyIn(fake.saved, "P2"), session.changeCount]).toEqual(["Y", "B", 0]);
+  expect([keyIn(fake.saved, "P1"), keyIn(fake.saved, "P2"), session.editor.changeCount]).toEqual(["Y", "B", 0]);
   expect(toHex(session.record!)).toBe(toHex(fake.saved));
   expect(new Session().backups.all.map(({ reason, record }) => [reason, toHex(record)])).toEqual([["saving", RECORD]]);
 });
@@ -227,7 +227,7 @@ test("does not write without a backup", async () => {
   session.setKey("Y");
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("The quota is full."); } });
   await pass(session.save());
-  expect([session.problem?.code, session.changeCount, session.work]).toEqual(["backups_unusable", 1, null]);
+  expect([session.problem?.code, session.editor.changeCount, session.work]).toEqual(["backups_unusable", 1, null]);
   expect(commandsSent()).toEqual([]);
 });
 
@@ -256,7 +256,7 @@ test.each<[string, string, string, () => void]>([
   expect(keyIn(session.record!, "P1")).toBe(key);
   fake.press(A);                                             // it reports its buttons again
   await vi.advanceTimersByTimeAsync(10);
-  expect([...session.arriving]).toEqual(["A"]);
+  expect([...session.live.arriving]).toEqual(["A"]);
 });
 
 test("never sends a block twice, and does not save if one is not confirmed", async () => {
@@ -272,7 +272,7 @@ test("never sends a block twice, and does not save if one is not confirmed", asy
 test("says so if only a part of the profiles arrived", async () => {
   await connect();
   session.setKey("Y");
-  session.shown = 3;
+  session.editor.shown = 3;
   session.setKey("X");
   fake.unanswered = { command: COMMANDS.write, offset: 256 };
   await pass(session.save(), 20_000);
@@ -294,7 +294,7 @@ test.each(interruptions)("looks what the controller has if it was unplugged befo
   expect([session.link, session.problem?.code, session.work]).toEqual(["lost", "not_written_unknown", null]);
   fake.unplugsAt = null;
   await plugInAgain();
-  expect([session.link, session.problem?.code, session.changeCount]).toEqual(["open", "not_written_unchanged", 1]);
+  expect([session.link, session.problem?.code, session.editor.changeCount]).toEqual(["open", "not_written_unchanged", 1]);
   await pass(session.save());
   expect([session.problem, keyIn(fake.saved, "P1")]).toEqual([null, "Y"]);
   stop();
@@ -310,7 +310,7 @@ test("confirms afterwards that everything was saved, if that was not certain", a
   fake.unplug();
   await vi.advanceTimersByTimeAsync(10);
   await plugInAgain();
-  expect([session.problem, session.changeCount]).toEqual([null, 0]);
+  expect([session.problem, session.editor.changeCount]).toEqual([null, 0]);
   expect(session.finished).toMatchObject({ work: "saving", profiles: [1] });
   stop();
 });
@@ -321,11 +321,11 @@ test("brings the changes back if the controller lost them after all", async () =
   session.setKey("Y");
   fake.unanswered = { command: COMMANDS.write, offset: LAST_BLOCK };       // it has every block, but no order to save
   await pass(session.save(), 20_000);
-  expect([session.problem?.code, session.changeCount]).toEqual(["not_written_arrived", 0]);
+  expect([session.problem?.code, session.editor.changeCount]).toEqual(["not_written_arrived", 0]);
   fake.unplug();
   await vi.advanceTimersByTimeAsync(10);
   await plugInAgain();
-  expect([session.problem?.code, session.changeCount]).toEqual(["not_written_unchanged", 1]);
+  expect([session.problem?.code, session.editor.changeCount]).toEqual(["not_written_unchanged", 1]);
   stop();
 });
 
@@ -336,7 +336,7 @@ test("saves in the example, makes a backup before, and undoes it", async () => {
   session.setKey("Y");
   await pass(session.save());
   expect(session.finished).toMatchObject({ work: "saving", profiles: [1] });
-  expect([session.changeCount, session.backups.all.length]).toEqual([0, 4]);
+  expect([session.editor.changeCount, session.backups.all.length]).toEqual([0, 4]);
   expect(decode(session.record!).profiles[0]!.mapping!.P1).toBe("Y");
   await pass(session.undo());
   expect(toHex(session.record!)).toBe(toHex(before));

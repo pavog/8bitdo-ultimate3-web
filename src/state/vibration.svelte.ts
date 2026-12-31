@@ -1,7 +1,6 @@
 /** The test of the motors. Only the user starts it, and it ends as soon as they look at something else. */
 import type { Strengths } from "../core/gip";
 import { note } from "../core/journal";
-import { percent } from "../core/live";
 import { asProblem } from "../core/problem";
 import type { Vibration } from "../core/vibration";
 import { play, SILENCE } from "../core/vibration";
@@ -51,10 +50,7 @@ export class VibrationTest {
   }
 
   async #play(name: Vibration, run: number, motors: NonNullable<Session["motors"]>): Promise<void> {
-    const triggers = (): [number, number] => {
-      const input = this.#session.input;
-      return input ? [percent(input.leftTrigger), percent(input.rightTrigger)] : [0, 0];
-    };
+    const triggers = () => this.#session.live.triggers;
     const isOver = () => this.#run !== run || this.#session.motors !== motors;
     try {
       await play(motors, name, this.strength, triggers, isOver, (strengths) => (this.strengths = strengths));
