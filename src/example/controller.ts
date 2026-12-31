@@ -18,26 +18,26 @@ function emptyRecord(): Uint8Array {
   return record;
 }
 
-export interface DemoNames {
+export interface ExampleNames {
   shooter: string;
   racing: string;
 }
 
-/** What the demo controller has at the start. */
-export function demoRecord({ shooter, racing }: DemoNames): Uint8Array {
+/** What the example controller has at the start. */
+export function exampleRecord({ shooter, racing }: ExampleNames): Uint8Array {
   const first = changeProfile(emptyRecord(), 1, { name: shooter, buttons: { P1: "A", P2: "B" } });
   return withChecksum(changeProfile(first, 2, { name: racing, buttons: { B: "X", X: "B", P1: "LB", P2: "RB" } }));
 }
 
 /** What it had before, from the oldest to the newest. */
-export function earlierDemoRecords({ shooter, racing }: DemoNames): Uint8Array[] {
+export function earlierExampleRecords({ shooter, racing }: ExampleNames): Uint8Array[] {
   const first = changeProfile(emptyRecord(), 1, { name: shooter, buttons: { P1: "L3" } });
   const second = changeProfile(first, 1, { buttons: { P1: "A", P2: "B" } });
   const third = changeProfile(second, 2, { name: racing, buttons: { P1: "LB", P2: "RB" } });
   return [emptyRecord(), withChecksum(first), withChecksum(third)];
 }
 
-export class DemoController implements Controller {
+export class ExampleController implements Controller {
   readonly #events: ControllerEvents;
   readonly #blockTime: number;
   #record: Uint8Array;

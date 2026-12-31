@@ -19,7 +19,7 @@
     label?: (button: Button) => string;
     selected?: Button | null;
     onselect?: (button: Button) => void;
-    /** Somebody presses a button of the drawing and lets go of it, only in the demo. */
+    /** Somebody presses a button of the drawing and lets go of it, only in the example. */
     onhold?: (button: Button, event?: PointerEvent) => void;
     onrelease?: (button: Button) => void;
     /** The small button below the lights. */

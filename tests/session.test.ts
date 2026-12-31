@@ -143,7 +143,7 @@ test("keeps the changes when the controller is gone, and goes on when it is back
 
 test("shows what arrives and where it comes from", async () => {
   await connect();
-  session.open("test");
+  session.open("home");
   fake.press(A, 0, 1023);
   await vi.advanceTimersByTimeAsync(10);
   expect([...session.arriving].sort()).toEqual(["A", "RT"]);
@@ -329,9 +329,9 @@ test("brings the changes back if the controller lost them after all", async () =
   stop();
 });
 
-test("saves in the demo, makes a backup before, and undoes it", async () => {
-  await pass(session.startDemo());
-  expect([session.link, session.isDemo, session.backups.all.length]).toEqual(["open", true, 3]);
+test("saves in the example, makes a backup before, and undoes it", async () => {
+  await pass(session.startExample());
+  expect([session.link, session.isExample, session.backups.all.length]).toEqual(["open", true, 3]);
   const before = session.record!;
   session.setKey("Y");
   await pass(session.save());
@@ -340,13 +340,13 @@ test("saves in the demo, makes a backup before, and undoes it", async () => {
   expect(decode(session.record!).profiles[0]!.mapping!.P1).toBe("Y");
   await pass(session.undo());
   expect(toHex(session.record!)).toBe(toHex(before));
-  expect(kept.has("ultimate3.backups")).toBe(false);         // the demo does not touch the real backups
-  await pass(session.endDemo());
+  expect(kept.has("ultimate3.backups")).toBe(false);         // the example does not touch the real backups
+  await pass(session.endExample());
   expect([session.link, session.record, session.backups.all.length]).toEqual(["none", null, 0]);
 });
 
-test("restores a backup in the demo", async () => {
-  await pass(session.startDemo());
+test("restores a backup in the example", async () => {
+  await pass(session.startExample());
   const oldest = session.backups.all.at(-1)!;
   await pass(session.restore(oldest));
   expect(session.finished?.profiles).toEqual([1, 2]);

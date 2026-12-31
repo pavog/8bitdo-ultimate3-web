@@ -11,16 +11,15 @@ import type { Direction } from "../core/live";
 import { fraction, pressed } from "../core/live";
 import { asProblem, Problem } from "../core/problem";
 import { browserStorage, PassingStorage } from "../core/storage";
-import { DemoController, demoRecord, earlierDemoRecords } from "../demo/controller";
+import { earlierExampleRecords, ExampleController, exampleRecord } from "../example/controller";
 import { BUTTONS, INPUT_BITS, MODEL, USUAL_MAPPING } from "../core/format";
 import { t } from "../texts/texts.svelte";
 import { chooseDevice, findKnownDevice, isController, isSupported, openController } from "../transport/usb";
 import type { Backup, Reason } from "./backups.svelte";
 import { Backups } from "./backups.svelte";
 
-/** In the order of the menu. They are named after what they do: the menu calls `test` "Home", `keys` "Profiles" and
- * `vibration` "Demo". */
-export const PAGES = ["test", "keys", "backups", "vibration"] as const;
+/** In the order of the menu, and named like there. Only `vibration` is called "Demo" in it. */
+export const PAGES = ["home", "profiles", "backups", "vibration"] as const;
 export type Page = (typeof PAGES)[number];
 export type Link = "none" | "connecting" | "open" | "lost";
 export type Work = Extract<Reason, "saving" | "restoring" | "undoing">;
@@ -56,9 +55,9 @@ export function sentBy(button: Button, profile: Profile): string {
 }
 
 export class Session {
-  page = $state<Page>("test");
+  page = $state<Page>("home");
   link = $state<Link>("none");
-  isDemo = $state(false);
+  isExample = $state(false);
   /** Whether the user closed the list of the browser without choosing a controller. */
   wasCancelled = $state(false);
   problem = $state.raw<Problem | null>(null);
@@ -82,8 +81,8 @@ export class Session {
   finished = $state.raw<Finished | null>(null);
 
   readonly #ownBackups = new Backups(browserStorage);
-  #demoBackups = $state.raw<Backups | null>(null);
-  readonly backups = $derived(this.#demoBackups ?? this.#ownBackups);
+  #exampleBackups = $state.raw<Backups | null>(null);
+  readonly backups = $derived(this.#exampleBackups ?? this.#ownBackups);
 
   readonly original = $derived<Configuration | null>(this.record && decode(this.record));
   readonly #draft = $derived(this.record && withChanges(this.record, this.changes));
@@ -102,14 +101,14 @@ export class Session {
   readonly missing = $derived(this.#findMissing());
 
   #controller: Controller | null = null;
-  #demo = $state.raw<DemoController | null>(null);
+  #example = $state.raw<ExampleController | null>(null);
   #timer: ReturnType<typeof setInterval> | undefined;
   /** What failed in a way that only the next connection shows what the controller has kept. */
   #unclear: (Attempt & { reason: Problem }) | null = null;
 
-  /** The demo controller, for whoever plays its user. */
-  get demo(): DemoController | null {
-    return this.#demo;
+  /** The example controller, for whoever plays its user. */
+  get example(): ExampleController | null {
+    return this.#example;
   }
 
   #numbers(): number[] {
@@ -121,7 +120,7 @@ export class Session {
   watch(): () => void {
     if (!isSupported()) return () => {};
     const connected = ({ device }: USBConnectionEvent) => {
-      if (isController(device) && !this.isDemo) void this.#openCable(device);
+      if (isController(device) && !this.isExample) void this.#openCable(device);
     };
     navigator.usb.addEventListener("connect", connected);
     void this.reconnect();
@@ -130,7 +129,7 @@ export class Session {
 
   async reconnect(): Promise<void> {
     const device = isSupported() ? await findKnownDevice() : null;
-    if (device && !this.isDemo) await this.#openCable(device);
+    if (device && !this.isExample) await this.#openCable(device);
   }
 
   /** Let the user choose a controller. Only works right after a click. */
@@ -225,35 +224,35 @@ export class Session {
     }
   }
 
-  // ---------------------------------------------------------------- the demo
-  async startDemo(): Promise<void> {
-    const names = { shooter: t("demo.shooter"), racing: t("demo.racing") };
+  // ---------------------------------------------------------------- the example
+  async startExample(): Promise<void> {
+    const names = { shooter: t("example.shooter"), racing: t("example.racing") };
     const backups = new Backups(new PassingStorage());
-    const [oldest, older, newest] = earlierDemoRecords(names);
+    const [oldest, older, newest] = earlierExampleRecords(names);
     const evening = new Date().setHours(20, 40, 0, 0) - 2 * DAY;
     if (oldest) backups.add(oldest, "saving", { time: new Date(evening) });
     if (older) backups.add(older, "saving", { time: new Date(evening + 32 * 60 * 1000) });
     if (newest) backups.add(newest, "own", { time: new Date(evening + DAY) });
     this.#forgetEverything();
-    this.isDemo = true;
-    this.#demoBackups = backups;
+    this.isExample = true;
+    this.#exampleBackups = backups;
     await this.#open(async (events) => {
-      this.#demo = new DemoController(demoRecord(names), events);
-      return this.#demo;
+      this.#example = new ExampleController(exampleRecord(names), events);
+      return this.#example;
     });
   }
 
-  async endDemo(): Promise<void> {
+  async endExample(): Promise<void> {
     this.#stop();
     this.#forgetEverything();
-    this.#demo = null;
-    this.#demoBackups = null;
-    this.isDemo = false;
+    this.#example = null;
+    this.#exampleBackups = null;
+    this.isExample = false;
     await this.reconnect();
   }
 
-  switchDemoProfile(): void {
-    this.#demo?.switchProfile();
+  switchExampleProfile(): void {
+    this.#example?.switchProfile();
     void this.#lookAtHeader();
   }
 
@@ -277,7 +276,7 @@ export class Session {
   #take(state: InputState): void {
     this.input = state;
     const news = [...pressed(state)].filter((name) => !this.tested.has(name));
-    if (this.page === "test" && news.length) this.tested = new Set([...this.tested, ...news]);
+    if (this.page === "home" && news.length) this.tested = new Set([...this.tested, ...news]);
   }
 
   /** How `BUTTONS` have to be pressed for this key, in the profile that is active. */

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { connect, goTo, openWithController, pressInDrawing, RECORD, startDemo, test } from "./controller";
+import { connect, goTo, openWithController, pressInDrawing, RECORD, startExample, test } from "./controller";
 
 test("shows what to do, and connects", async ({ page }) => {
   await openWithController(page);
@@ -32,7 +32,7 @@ test("explains that something else has the controller", async ({ page }) => {
   await expect(page.getByText("am Kabel verbunden")).toBeVisible();
 });
 
-test("offers the demo where the browser has no USB", async ({ page }) => {
+test("offers the example where the browser has no USB", async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, "usb"));
   await page.goto("/");
   await expect(page.getByText("in diesem Browser nicht möglich")).toBeVisible();
@@ -177,8 +177,8 @@ test("keeps backups in the browser, and gives and takes files", async ({ page })
   await expect(page.getByRole("alert")).toContainText("pages.spec.ts");
 });
 
-test("does everything in the demo", async ({ page }) => {
-  await startDemo(page);
+test("does everything in the example", async ({ page }) => {
+  await startExample(page);
   await page.locator('[data-key="Y"]').click();
   await goTo(page, "Sicherungen");
   await expect(page.getByText("Speichere oder verwirf zuerst deine Änderungen")).toBeVisible();
@@ -219,7 +219,7 @@ test("does everything in the demo", async ({ page }) => {
 });
 
 test("shows how to make a saved profile active", async ({ page }) => {
-  await startDemo(page);
+  await startExample(page);
   await page.locator('[data-profile="3"]').click();
   await expect(page.getByText("Dieses Profil ist leer.")).toBeVisible();
   await page.locator('[data-key="A"]').click();
@@ -232,7 +232,7 @@ test("shows how to make a saved profile active", async ({ page }) => {
 });
 
 test("can be used with the keyboard", async ({ page }) => {
-  await startDemo(page);
+  await startExample(page);
   await page.getByRole("button", { name: "RB sendet RB" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "RB sendet" })).toBeVisible();
@@ -258,7 +258,7 @@ test("remembers language and appearance", async ({ page }) => {
 });
 
 test("says what restoring would change", async ({ page }) => {
-  await startDemo(page);
+  await startExample(page);
   await goTo(page, "Sicherungen");
   const backups = page.getByRole("navigation", { name: "Alle Sicherungen" }).getByRole("button");
   await expect(backups).toContainText(["1 anders", "2 anders", "2 anders"]);
@@ -271,7 +271,7 @@ test("says what restoring would change", async ({ page }) => {
 
 test("opens a backup in its place on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await startDemo(page);
+  await startExample(page);
   await goTo(page, "Sicherungen");
   const last = page.locator(".entry").last();
   await last.getByRole("button").click();
@@ -283,7 +283,7 @@ test("opens a backup in its place on a phone", async ({ page }) => {
 
 test("has large buttons for a finger to choose what to change", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await startDemo(page);
+  await startExample(page);
   const which = page.getByRole("group", { name: "Welche Taste" });
   await which.getByRole("button", { name: "P2" }).click();
   await page.locator('[data-key="Y"]').click();
@@ -300,7 +300,7 @@ for (const { height, isDrawingPinned } of [
 ]) {
   test(`keeps the button that stops the motors in its place on a phone, ${height} pixels high`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height });
-    await startDemo(page);
+    await startExample(page);
     await goTo(page, "Demo");
     await page.getByRole("button", { name: "Herzschlag" }).click();
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
@@ -318,7 +318,7 @@ for (const { height, isDrawingPinned } of [
 
 test("never hides what the tab key reaches on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await startDemo(page);
+  await startExample(page);
   await page.locator('[data-key="Y"]').click();
   for (const name of ["Profile", "Demo", "Sicherungen"] as const) {
     await goTo(page, name);

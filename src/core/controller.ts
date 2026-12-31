@@ -1,4 +1,4 @@
-/** An open controller, no matter whether it is a real one or the one of the demo. */
+/** An open controller, no matter whether it is a real one or the one of the example. */
 import { COMMANDS, MODEL, PROTOCOL } from "./format";
 import { areEqual } from "./bytes";
 import type { InputState, Strengths } from "./gip";

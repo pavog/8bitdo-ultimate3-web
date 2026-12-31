@@ -22,7 +22,7 @@
   <span class={{ "unsaved-text": session.isChanged(button) }}>{t("drawing.call", { key: sends(button) })}</span>
 {/snippet}
 
-<div class="which" role="group" aria-label={t("keys.which")}>
+<div class="which" role="group" aria-label={t("profiles.which")}>
   {#each PADDLES as button (button)}
     <button class="chip press" aria-pressed={session.button === button} onclick={() => (session.button = button)}>
       {@render words(button)}
@@ -30,9 +30,9 @@
   {/each}
   <!-- the list of the phone itself opens, it is the easiest one to use there -->
   <label class={["chip", other && "chosen"]}>
-    {#if other}{@render words(other)}{:else}<span>{t("keys.others")}</span>{/if}
-    <select aria-label={t("keys.choose_other")} value={other ?? ""} onchange={choose}>
-      <option value="" disabled>{t("keys.others")}</option>
+    {#if other}{@render words(other)}{:else}<span>{t("profiles.others")}</span>{/if}
+    <select aria-label={t("profiles.choose_other")} value={other ?? ""} onchange={choose}>
+      <option value="" disabled>{t("profiles.others")}</option>
       {#each OTHERS as button (button)}
         <option value={button}>{t("drawing.sends", { button: term("key", button), key: sends(button) })}</option>
       {/each}

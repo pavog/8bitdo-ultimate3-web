@@ -63,23 +63,23 @@
     return { text: t("profile.number", { number }), look: "" };
   }
 
-  const range = ([start, end]: Range) => (start ? t("keys.range", { start, end }) : String(end));
+  const range = ([start, end]: Range) => (start ? t("profiles.range", { start, end }) : String(end));
   const both = (ranges: readonly [Range, Range] | null) =>
-    ranges ? t("keys.left_right", { left: range(ranges[0]), right: range(ranges[1]) }) : t("keys.default");
+    ranges ? t("profiles.left_right", { left: range(ranges[0]), right: range(ranges[1]) }) : t("profiles.default");
 
   function vibration(values: readonly number[] | null): string {
-    if (!values) return t("keys.default");
+    if (!values) return t("profiles.default");
     const parts = values.map((value, index) => {
       const strength = strengthRange(value);
-      const shown = strength ? t("test.percent", { percent: range(strength) }) : t("keys.unknown_value", { value });
+      const shown = strength ? t("percent", { percent: range(strength) }) : t("profiles.unknown_value", { value });
       return `${term("motor", MOTORS[index] ?? "")} ${shown}`;
     });
     return sentence(parts.join(", "));
   }
 
   function options(names: readonly string[] | null): string {
-    if (!names) return t("keys.default");
-    return names.length ? sentence(listing(names.map((name) => term("option", name)))) : t("keys.none");
+    if (!names) return t("profiles.default");
+    return names.length ? sentence(listing(names.map((name) => term("option", name)))) : t("profiles.none");
   }
 
   function rename(event: Event & { currentTarget: HTMLInputElement }): void {
@@ -117,7 +117,7 @@
   <Drawing
     light={session.shown} {look} label={sends} selected={session.button}
     onselect={(button) => (session.button = button)} sticks={session.sticks} inFront={lines} hint={needsSwitch}
-    onswitch={session.demo ? () => session.switchDemoProfile() : undefined} isFaded={session.link !== "open"} />
+    onswitch={session.example ? () => session.switchExampleProfile() : undefined} isFaded={session.link !== "open"} />
 {/snippet}
 
 {#snippet otherButtons()}
@@ -126,12 +126,12 @@
 
 {#snippet reset()}
   {#if key !== USUAL_MAPPING[session.button] && !isBusy}
-    <button class="quiet" onclick={() => session.setKey(USUAL_MAPPING[session.button])}>{t("keys.reset")}</button>
+    <button class="quiet" onclick={() => session.setKey(USUAL_MAPPING[session.button])}>{t("profiles.reset")}</button>
   {/if}
 {/snippet}
 
 {#snippet before()}
-  <p class="unsaved-text little">{isUnsaved ? t("keys.before", { key: keyBefore }) : ""}</p>
+  <p class="unsaved-text little">{isUnsaved ? t("profiles.before", { key: keyBefore }) : ""}</p>
 {/snippet}
 
 {#snippet choice()}
@@ -150,24 +150,24 @@
     {/if}
   {:else}
     <h2>{t("profile.unreadable")}</h2>
-    <p>{t("keys.unreadable", { number: session.shown })}</p>
+    <p>{t("profiles.unreadable", { number: session.shown })}</p>
   {/if}
 {/snippet}
 
 {#snippet rest()}
   {#if profile && isEditable}
     <hr class="between">
-    {#if isEmpty(profile)}<p class="muted">{t("keys.is_empty")}</p>{/if}
+    {#if isEmpty(profile)}<p class="muted">{t("profiles.is_empty")}</p>{/if}
     {#if isListShown}
       <div>
-        <span class="muted little">{t("keys.different", { number: session.shown })}</span>
+        <span class="muted little">{t("profiles.different", { number: session.shown })}</span>
         <ul>
           {#each sorted as button (button)}
             <li>
               <button onclick={() => (session.button = button)}>
                 <b>{term("key", button)}</b>
                 <span>{t("drawing.call", { key: sent(button) })}</span>
-                {#if session.isChanged(button)}<span class="new">{t("keys.new")}</span>{/if}
+                {#if session.isChanged(button)}<span class="new">{t("profiles.new")}</span>{/if}
               </button>
             </li>
           {/each}
@@ -175,21 +175,21 @@
       </div>
     {/if}
     <label class="group">
-      <span class="muted little">{t("keys.name", { number: session.shown })}</span>
+      <span class="muted little">{t("profiles.name", { number: session.shown })}</span>
       <input
         maxlength={NAME_LENGTH} value={profile.name} disabled={isBusy} autocomplete="off" spellcheck="false"
         placeholder={t("profile.number", { number: session.shown })} onchange={rename}>
     </label>
     {#if profile.isUsed}
       <details>
-        <summary><span>{t("keys.more")}</span><Icon name="more" /></summary>
+        <summary><span>{t("profiles.more")}</span><Icon name="more" /></summary>
         <dl>
-          <dt>{t("keys.sticks")}</dt><dd>{both(profile.sticks)}</dd>
-          <dt>{t("keys.triggers")}</dt><dd>{both(profile.triggers)}</dd>
-          <dt>{t("keys.vibration")}</dt><dd>{vibration(profile.vibration)}</dd>
-          <dt>{t("keys.options")}</dt><dd>{options(profile.options)}</dd>
+          <dt>{t("profiles.sticks")}</dt><dd>{both(profile.sticks)}</dd>
+          <dt>{t("profiles.triggers")}</dt><dd>{both(profile.triggers)}</dd>
+          <dt>{t("profiles.vibration")}</dt><dd>{vibration(profile.vibration)}</dd>
+          <dt>{t("profiles.options")}</dt><dd>{options(profile.options)}</dd>
         </dl>
-        <p class="muted little">{t("keys.only_shown")}</p>
+        <p class="muted little">{t("profiles.only_shown")}</p>
       </details>
     {/if}
   {/if}

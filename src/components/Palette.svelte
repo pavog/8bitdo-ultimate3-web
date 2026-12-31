@@ -29,7 +29,7 @@
   const keys = $derived(Object.entries(PLACES).filter(([key]) => key !== "Swap" || canSwap));
 </script>
 
-<div class="keys" role="group" aria-label={t("keys.choose", { button: name })}>
+<div class="keys" role="group" aria-label={t("profiles.choose", { button: name })}>
   {#each keys as [key, [row, column, width = 1]] (key)}
     <button
       class={["key", "press", ROUND.includes(key) && "round", key.length > 3 && "small"]} style:grid-row={row}

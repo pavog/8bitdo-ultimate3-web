@@ -2,9 +2,9 @@
   import Bar from "./components/Bar.svelte";
   import Menu from "./components/Menu.svelte";
   import BackupsPage from "./pages/BackupsPage.svelte";
-  import KeysPage from "./pages/KeysPage.svelte";
+  import HomePage from "./pages/HomePage.svelte";
+  import ProfilesPage from "./pages/ProfilesPage.svelte";
   import StartPage from "./pages/StartPage.svelte";
-  import TestPage from "./pages/TestPage.svelte";
   import VibrationPage from "./pages/VibrationPage.svelte";
   import { Session } from "./state/session.svelte";
   import { VibrationTest } from "./state/vibration.svelte";
@@ -12,7 +12,7 @@
 
   const session = new Session();
   const vibration = new VibrationTest(session);
-  const wouldLoseSomething = $derived(!session.isDemo && (session.changeCount > 0 || session.work !== null));
+  const wouldLoseSomething = $derived(!session.isExample && (session.changeCount > 0 || session.work !== null));
 
   $effect(() => session.watch());
   // the motors must not go on while nobody looks at the page that can stop them
@@ -34,10 +34,10 @@
       <BackupsPage {session} />
     {:else if !session.record}
       <StartPage {session} page={session.page} />
-    {:else if session.page === "keys"}
-      <KeysPage {session} />
-    {:else if session.page === "test"}
-      <TestPage {session} />
+    {:else if session.page === "profiles"}
+      <ProfilesPage {session} />
+    {:else if session.page === "home"}
+      <HomePage {session} />
     {:else}
       <VibrationPage {session} {vibration} />
     {/if}

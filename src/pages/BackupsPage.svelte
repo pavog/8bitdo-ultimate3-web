@@ -154,7 +154,7 @@
   <div class="list">
     <header>
       <h1>{t("backups.title")}</h1>
-      <p class="muted">{session.isDemo ? t("backups.meaning_demo") : t("backups.meaning")}</p>
+      <p class="muted">{session.isExample ? t("backups.meaning_example") : t("backups.meaning")}</p>
     </header>
     <div class="making">
       <input bind:this={fileInput} type="file" accept=".bin" hidden onchange={openFile}>

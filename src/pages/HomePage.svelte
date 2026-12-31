@@ -22,17 +22,17 @@
   const active = $derived(session.original?.profiles.find(({ number }) => number === session.activeProfile));
   const isComplete = $derived(session.tested.size === REPORTED_BUTTONS.length);
   const axes = $derived([
-    { name: t("test.left_stick"), at: session.sticks.L3 },
-    { name: t("test.right_stick"), at: session.sticks.R3 },
+    { name: t("home.left_stick"), at: session.sticks.L3 },
+    { name: t("home.right_stick"), at: session.sticks.R3 },
   ]);
   const triggers = $derived([
     { name: "LT", depth: percent(session.input?.leftTrigger ?? 0) },
     { name: "RT", depth: percent(session.input?.rightTrigger ?? 0) },
   ]);
   const about = $derived.by(() => {
-    if (session.changeCount) return t("test.unsaved");
-    if (!active) return t("test.meaning_unknown");
-    return t("test.meaning", { number: active.number, name: titleOf(active) });
+    if (session.changeCount) return t("home.unsaved");
+    if (!active) return t("home.meaning_unknown");
+    return t("home.meaning", { number: active.number, name: titleOf(active) });
   });
 
   function look(button: string): string {
@@ -44,7 +44,7 @@
 </script>
 
 {#snippet head()}
-  <Title title={t("test.title")} {about} isWarning={session.changeCount > 0} />
+  <Title title={t("home.title")} {about} isWarning={session.changeCount > 0} />
 {/snippet}
 
 {#snippet drawing()}
@@ -59,17 +59,17 @@
         <b>{listing(arriving.map((key) => term("key", key)))}</b>
         <small>
           {#if sources.length > 1}
-            {t("test.source", { buttons: listing(sources.map((name) => term("key", name)), "test.or") })}
+            {t("home.source", { buttons: listing(sources.map((name) => term("key", name)), "or") })}
           {:else}
-            {t("test.arrives")}
+            {t("home.arrives")}
           {/if}
         </small>
       {:else}
-        {session.isDemo ? t("test.press_demo") : t("test.press")}
+        {session.isExample ? t("home.press_example") : t("home.press")}
       {/if}
     </div>
     {#if isPhone.current && active}
-      <p class="muted little">{t("test.active", { number: active.number, name: titleOf(active) })}</p>
+      <p class="muted little">{t("home.active", { number: active.number, name: titleOf(active) })}</p>
     {/if}
   </div>
   <hr>
@@ -88,7 +88,7 @@
       <div class="trigger">
         <b>{name}</b>
         <div class="depth"><i style:width="{depth}%"></i></div>
-        <span>{t("test.percent", { percent: depth })}</span>
+        <span>{t("percent", { percent: depth })}</span>
       </div>
     {/each}
   </div>
@@ -99,22 +99,22 @@
   <div class="group">
     <div class="counted">
       <p class={{ complete: isComplete }}>
-        {t("test.count", { count: session.tested.size, total: REPORTED_BUTTONS.length })}
+        {t("home.count", { count: session.tested.size, total: REPORTED_BUTTONS.length })}
       </p>
       <button class="quiet" disabled={!session.tested.size} onclick={() => (session.tested = new Set())}>
-        {t("test.count_again")}
+        {t("home.count_again")}
       </button>
     </div>
     <ul>
       {#each FIELDS as name (name)}
         <li class={look(name)} data-field={name} title={term("key", name)}>
           <KeySign {name} />
-          {#if session.tested.has(name)}<span class="unseen">{t("test.tested")}</span>{/if}
+          {#if session.tested.has(name)}<span class="unseen">{t("home.tested")}</span>{/if}
         </li>
       {/each}
     </ul>
   </div>
-  <p class="muted little">{t("test.not_reported")}</p>
+  <p class="muted little">{t("home.not_reported")}</p>
 {/snippet}
 
 <Workspace {session} {head} {drawing} first={live} second={tested} />
