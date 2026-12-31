@@ -7,6 +7,7 @@
   import type { Vibration } from "../../core/vibration";
   import type { FOLLOWING } from "../../core/vibration";
   import { isSingle, PATTERNS, SINGLE } from "../../core/vibration";
+  import type { Look } from "../../drawing/Drawing.svelte";
   import LiveDrawing from "../../drawing/LiveDrawing.svelte";
   import type { Session } from "../../state/session.svelte";
   import type { VibrationTest } from "../../state/vibration.svelte";
@@ -37,7 +38,7 @@
 
   const titleOf = (name: Vibration) => (isSingle(name) ? sentence(term("motor", name)) : t(`vibration.${name}`));
 
-  function look(button: Button): string {
+  function look(button: Button): Look {
     if (button === "LT" && vibration.strengths.leftTrigger) return "down shaking";
     if (button === "RT" && vibration.strengths.rightTrigger) return "down shaking";
     return "";
@@ -156,7 +157,7 @@
     .explanation { min-height: 3em; font-size: 13px; }
   }
   @media (width < 720px) and (height >= 700px) {
-    .status { top: calc(var(--topbar-height) + 248px); }
-    .group :global(button) { scroll-margin-top: calc(248px + 130px); }
+    .status { top: calc(var(--topbar-height) + var(--sheet-height)); }
+    .group :global(button) { scroll-margin-top: calc(var(--sheet-height) + 130px); }
   }
 </style>

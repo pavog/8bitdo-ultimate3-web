@@ -109,11 +109,11 @@
     .above { padding-inline: 16px; }
   }
   @media (width < 720px) {
-    .workspace { display: flex; flex-direction: column; }
+    .workspace { --sheet-height: 248px; display: flex; flex-direction: column; }
     .controller { padding: 8px 16px; }
-    .sheet { grid-template-rows: auto 248px; }
+    .sheet { grid-template-rows: auto var(--sheet-height); }
     /* the profiles need some of the room, and everything up to the keys fits into one screen */
-    .sheet:has(:global([role="tablist"])) { grid-template-rows: auto 228px; }
+    .sheet:has(:global([role="tablist"])) { --sheet-height: 228px; }
     .sheet:has(:global([role="tablist"])) .controller { padding-block: 0; }
     .sheet.headed::before { top: 0; }
     .above { padding: 0; background: var(--desk); }

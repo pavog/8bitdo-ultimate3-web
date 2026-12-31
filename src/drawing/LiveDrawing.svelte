@@ -4,11 +4,12 @@
   import type { Stick } from "../core/live";
   import type { Session } from "../state/session.svelte";
   import { t, term } from "../texts/texts.svelte";
+  import type { Look } from "./Drawing.svelte";
   import Drawing from "./Drawing.svelte";
 
   interface Props {
     session: Session;
-    look: (button: Button) => string;
+    look: (button: Button) => Look;
     inFront?: Snippet;
   }
 

@@ -2,8 +2,10 @@
   import KeySign from "../../components/KeySign.svelte";
   import Title from "../../components/Title.svelte";
   import Workspace from "../../components/Workspace.svelte";
+  import type { Button } from "../../core/config";
   import type { Direction } from "../../core/live";
   import { REPORTED_BUTTONS } from "../../core/live";
+  import type { Look } from "../../drawing/Drawing.svelte";
   import LiveDrawing from "../../drawing/LiveDrawing.svelte";
   import type { Session } from "../../state/session.svelte";
   import { isPhone } from "../../state/window.svelte";
@@ -36,7 +38,7 @@
     return t("home.meaning", { number: active.number, name: titleOf(active) });
   });
 
-  function look(button: string): string {
+  function look(button: Button): Look {
     if (live.arriving.has(button)) return "down";
     return live.tested.has(button) ? "tested" : "";
   }
