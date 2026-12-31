@@ -1,7 +1,5 @@
 /** The measures of the drawing. Partly from https://github.com/MiguelSanzBr/8bitdo-ultimate2-linux, see LICENSE. */
 
-export const SIZE = { width: 440, height: 330 } as const;
-
 export const BODY = [
   [105, 18], [132, 20], [138, 26], [171, 24], [301, 26], [305, 21], [310, 19], [340, 18], [368, 25], [395, 43],
   [396, 52], [406, 60], [417, 82], [428, 128], [439, 227], [439, 260], [435, 285], [428, 301], [418, 313], [403, 321],

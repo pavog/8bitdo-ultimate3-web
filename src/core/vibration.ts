@@ -143,11 +143,6 @@ export function isSingle(name: Vibration): name is keyof typeof SINGLE {
   return name in SINGLE;
 }
 
-/** Whether the pattern waits for LT and RT. */
-export function isFollowing(name: Vibration): name is keyof typeof FOLLOWING {
-  return name in FOLLOWING;
-}
-
 function scaled(strengths: Strengths, percent: number): Strengths {
   const scale = (strength: number) => Math.max(0, Math.min(100, Math.round((strength * percent) / 100)));
   return {

@@ -161,5 +161,3 @@ export const OPTION_BITS = {
 } as const;
 
 export const MOTORS = ["left grip", "right grip", "left trigger", "right trigger"] as const;
-
-export const MAXIMUM = { sticks: 128, triggers: 255, vibration: 100 } as const;
